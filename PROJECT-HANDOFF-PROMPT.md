@@ -16,7 +16,7 @@
 4. **JSON storage** — Lead, conversation, settings และ metadata เก็บใต้ `DATA_DIR`; uploads อยู่นอก static route
 5. **Admin dashboard** — login ด้วย `ADMIN_PASSWORD`, session cookie HttpOnly/SameSite=Strict, จัดการ Lead/ไฟล์แนบ/Model/System Prompt/Knowledge Base
 6. **Model adapter** — OpenAI-compatible Chat Completions; รับภาพเพื่อวิเคราะห์และใช้ `/audio/transcriptions` สำหรับเสียงเมื่อ provider รองรับ
-7. **RAG ระยะเริ่มต้น** — `knowledge/knowledge-base.json` ใช้ keyword ranking; ไม่ใช่ vector database หรือ embedding
+7. **สมองความรู้โซลาร์และ RAG ระยะเริ่มต้น** — `knowledge/knowledge-base.json` ครอบคลุมการขายเชิงที่ปรึกษา การออกแบบและติดตั้ง PV ความปลอดภัย แบตเตอรี่ commissioning และการดูแลระบบ; ใช้ Thai-aware keyword/phrase ranking ไม่ใช่ vector database หรือ embedding
 8. **ความปลอดภัยเบื้องต้น** — API key ที่กรอกจากหลังบ้านเข้ารหัส AES-256-GCM เมื่อกำหนด `APP_SECRET`; ตรวจชนิด/ขนาดไฟล์, ไม่เปิดไฟล์แนบสาธารณะ, ปฏิเสธข้อความที่ไม่มี consent
 
 ### ต้องตั้งค่าหรือทำต่อก่อนใช้งานจริง

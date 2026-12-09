@@ -50,7 +50,8 @@ API key ที่บันทึกผ่าน Admin จะถูกเข้�
 - ไฟล์ภาพ JPEG/PNG/WebP วิเคราะห์บิลด้วย vision ได้เมื่อ Model รองรับ; ไฟล์เสียงส่งไปถอดเสียงเมื่อ provider รองรับ; ไฟล์ข้อความสรุปได้; PDF เก็บไว้ให้ผู้ดูแลดาวน์โหลด แต่ **ยังไม่มี OCR/การอ่าน PDF อัตโนมัติ**
 - Lead, ประวัติข้อความ และ metadata ไฟล์แนบเก็บเป็น JSON ใน `DATA_DIR` (ค่าเริ่มต้น `./data`); ไฟล์แนบอยู่ในโฟลเดอร์ private `data/uploads/` และดาวน์โหลดได้เฉพาะผู้ดูแล
 - หลังบ้านใช้รหัสผ่าน `ADMIN_PASSWORD`, session cookie แบบ HttpOnly/SameSite=Strict และจัดการ AI Providers/Models, System Prompt, Skills, Lead, ไฟล์แนบ และ Knowledge Base
-- RAG ปัจจุบันเป็น keyword ranking จาก `knowledge/knowledge-base.json` ไม่ใช่ vector database/embeddings; เนื้อหาที่ `needs-review` ต้องตรวจสอบก่อนนำไปตอบลูกค้าจริง
+- สมองความรู้โซลาร์เริ่มต้นอยู่ใน `knowledge/knowledge-base.json` ครอบคลุมการขายเชิงที่ปรึกษา หน่วยไฟ On-grid/Hybrid/Off-grid การประเมินขนาด/แบตเตอรี่ สำรวจหลังคาและเงา อุปกรณ์ ขั้นตอนติดตั้ง ความปลอดภัย commissioning บำรุงรักษา troubleshooting ความคุ้มค่า และการตรวจข้อกำหนด PEA/MEA
+- RAG ใช้ Thai-aware keyword/phrase ranking จากหัวข้อ, tags และ keywords ใน `knowledge/knowledge-base.json` ไม่ใช่ vector database/embeddings; เนื้อหาที่ `needs-review` ต้องให้ผู้เชี่ยวชาญตรวจสอบก่อนนำไปตอบลูกค้าจริง และข้อกำหนด/อัตราปัจจุบันต้องตรวจจากหน่วยงานหรือผู้ผลิตโดยตรง
 
 ## Deploy ที่ `/ai/`
 
