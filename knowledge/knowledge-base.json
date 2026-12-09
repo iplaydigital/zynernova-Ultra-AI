@@ -1,5 +1,5 @@
 {
-  "version": 2,
+  "version": 3,
   "updatedAt": "",
   "entries": [
     {
@@ -8,10 +8,66 @@
       "category": "fundamentals",
       "summary": "แยกกำลังแผง กำลังอินเวอร์เตอร์ พลังงาน และค่าไฟก่อนคุยเรื่องขนาดระบบ",
       "content": "เซลล์แสงอาทิตย์รวมเป็นโมดูล/แผง และต่อเป็นสตริงหรืออาร์เรย์เพื่อผลิตไฟ DC จากนั้นอินเวอร์เตอร์แปลงเป็น AC สำหรับโหลดหรือเชื่อมต่อระบบไฟฟ้า kWp คือกำลัง DC รวมตามพิกัดแผงภายใต้เงื่อนไขทดสอบมาตรฐาน ไม่ใช่กำลังผลิตจริงทุกขณะ; kW คือกำลัง ณ ขณะหนึ่งหรือพิกัด AC ของอุปกรณ์; kWh คือพลังงานที่ใช้หรือผลิตสะสมตามเวลา บิลเป็นเงินบาทไม่บอก kWh และรูปแบบเวลาใช้ไฟทั้งหมด ต้องอ่านหน่วยไฟ อัตราค่าไฟ และข้อมูล TOU/ช่วงเวลาถ้ามีแยกกัน หลีกเลี่ยงการใช้คำว่าแผงกี่กิโลวัตต์โดยไม่ระบุว่าเป็น kWp DC หรือ kW AC",
-      "tags": ["โซลาร์เซลล์", "โซล่าเซลล์", "solar PV", "solar panel", "kWp", "kW", "kWh", "หน่วยไฟ", "บิลค่าไฟ", "กำลังไฟ", "พลังงาน"],
-      "keywords": ["อินเวอร์เตอร์", "แผงโซลาร์", "DC", "AC", "TOU", "หน่วยไฟฟ้า", "กิโลวัตต์ชั่วโมง", "อ่านบิล"],
+      "tags": [
+        "โซลาร์เซลล์",
+        "โซล่าเซลล์",
+        "solar PV",
+        "solar panel",
+        "kWp",
+        "kW",
+        "kWh",
+        "หน่วยไฟ",
+        "บิลค่าไฟ",
+        "กำลังไฟ",
+        "พลังงาน"
+      ],
+      "keywords": [
+        "อินเวอร์เตอร์",
+        "แผงโซลาร์",
+        "DC",
+        "AC",
+        "TOU",
+        "หน่วยไฟฟ้า",
+        "กิโลวัตต์ชั่วโมง",
+        "อ่านบิล"
+      ],
       "source": "แนวคิดพื้นฐานระบบ Solar PV; ค่าจริงอ้างอิง nameplate และ datasheet ของอุปกรณ์",
-      "reviewStatus": "approved"
+      "reviewStatus": "approved",
+      "brainId": "pv-engineering",
+      "aliases": [
+        "กำลังแผง",
+        "kWp kW kWh",
+        "หน่วยไฟฟ้า",
+        "อ่านบิลโซลาร์",
+        "solar basics"
+      ],
+      "connections": [
+        {
+          "target": "preliminary-pv-sizing-and-yield",
+          "relation": "supports"
+        },
+        {
+          "target": "consultative-solar-discovery",
+          "relation": "informs"
+        },
+        {
+          "target": "pv-equipment-and-protection",
+          "relation": "relates_to"
+        },
+        {
+          "target": "solar-savings-and-payback",
+          "relation": "informs"
+        },
+        {
+          "target": "solar-installation-project-workflow",
+          "relation": "part_of"
+        },
+        {
+          "target": "solar-estimate-disclaimer",
+          "relation": "verifies"
+        }
+      ],
+      "visibility": "public"
     },
     {
       "id": "consultative-solar-discovery",
@@ -19,10 +75,65 @@
       "category": "sales",
       "summary": "เก็บโจทย์การใช้ไฟและข้อจำกัดที่จำเป็นก่อนแนะนำ On-grid, Hybrid หรือ Off-grid",
       "content": "เริ่มจากเป้าหมายหลักว่าต้องการลดค่าไฟ สำรองไฟ หรือใช้งานพื้นที่ที่ไม่มีไฟฟ้า จากนั้นขอหน่วยไฟ kWh และบิลหลายรอบเดือนถ้ามี โดยให้ปิดข้อมูลส่วนบุคคลที่ไม่จำเป็น ถามช่วงเวลาใช้ไฟและโหลดใหญ่ เช่น เครื่องปรับอากาศ ปั๊ม หรือเครื่องจักร ถามจังหวัด/พื้นที่โดยไม่ต้องขอที่อยู่ละเอียดในขั้นแรก ประเภทและอายุหลังคา เงาบัง การรั่วซึม พื้นที่โดยประมาณ ระบบไฟเดิมและจำนวนเฟส ความต้องการสำรองไฟ งบประมาณ และช่วงเวลาติดตั้ง ถามทีละข้อ ไม่ถามซ้ำข้อมูลที่ลูกค้าให้แล้ว สรุปสิ่งที่ทราบ สิ่งที่ยังไม่ทราบ และขั้นตอนสำรวจถัดไปก่อนเสนอราคา",
-      "tags": ["ฝ่ายขายโซลาร์", "คัดกรองลูกค้า", "สำรวจความต้องการ", "คำถามลูกค้า", "บิลค่าไฟ", "โหลดกลางวัน", "หลังคา", "ประเมินโซลาร์"],
-      "keywords": ["solar sales", "discovery", "qualify lead", "สำรวจหน้างาน", "เป้าหมายลูกค้า", "คำถามก่อนเสนอราคา"],
+      "tags": [
+        "ฝ่ายขายโซลาร์",
+        "คัดกรองลูกค้า",
+        "สำรวจความต้องการ",
+        "คำถามลูกค้า",
+        "บิลค่าไฟ",
+        "โหลดกลางวัน",
+        "หลังคา",
+        "ประเมินโซลาร์"
+      ],
+      "keywords": [
+        "solar sales",
+        "discovery",
+        "qualify lead",
+        "สำรวจหน้างาน",
+        "เป้าหมายลูกค้า",
+        "คำถามก่อนเสนอราคา"
+      ],
       "source": "แนวทางการขายเชิงที่ปรึกษาและแบบคัดกรองผลิตภัณฑ์",
-      "reviewStatus": "approved"
+      "reviewStatus": "approved",
+      "brainId": "solar-sales",
+      "aliases": [
+        "ถามก่อนเสนอขาย",
+        "ต้องถามอะไรเมื่อติดโซลาร์",
+        "solar consultation",
+        "คัดกรองลูกค้า",
+        "เก็บความต้องการ"
+      ],
+      "connections": [
+        {
+          "target": "solar-pv-units-and-basics",
+          "relation": "uses"
+        },
+        {
+          "target": "solar-system-types-and-outages",
+          "relation": "informs"
+        },
+        {
+          "target": "roof-shading-site-survey",
+          "relation": "hands_off_to"
+        },
+        {
+          "target": "solar-savings-and-payback",
+          "relation": "informs"
+        },
+        {
+          "target": "sales-to-installer-handoff",
+          "relation": "follows"
+        },
+        {
+          "target": "privacy-and-consent",
+          "relation": "requires"
+        },
+        {
+          "target": "solar-sales-objections",
+          "relation": "supports"
+        }
+      ],
+      "visibility": "public"
     },
     {
       "id": "solar-system-types-and-outages",
@@ -30,10 +141,70 @@
       "category": "system-design",
       "summary": "อธิบายความต่างของระบบเชื่อมโครงข่าย ระบบแบตเตอรี่สำรอง และระบบแยกอิสระ",
       "content": "On-grid ใช้อินเวอร์เตอร์ที่ซิงโครไนซ์กับโครงข่ายเพื่อใช้พลังงานแสงอาทิตย์ร่วมกับไฟการไฟฟ้า โดยระบบทั่วไปจะหยุดจ่ายเมื่อโครงข่ายดับเพื่อป้องกันไฟย้อน (anti-islanding); มีแผงอย่างเดียวไม่ได้แปลว่าบ้านจะมีไฟตอนดับ Hybrid สามารถรวมแผง แบตเตอรี่ และโครงข่ายได้ แต่ต้องตรวจรุ่นอินเวอร์เตอร์ ฟังก์ชัน backup/EPS กำลังสำรอง วงจรสำรอง และการตั้งค่าจริง บางรุ่นหรือบางการออกแบบไม่จ่ายไฟสำรอง Off-grid ไม่พึ่งโครงข่ายเป็นแหล่งปกติ จึงต้องออกแบบแบตเตอรี่ แหล่งผลิตสำรอง และการจัดการโหลดให้ครอบคลุมวันที่แดดน้อย ถามก่อนเสมอว่าลูกค้าต้องการให้โหลดใดทำงานได้นานเท่าไรเมื่อไฟดับ อย่าใช้ชื่อระบบแทนผลยืนยันจาก datasheet และแบบวงจร",
-      "tags": ["on-grid", "ongrid", "ออนกริด", "hybrid", "ไฮบริด", "off-grid", "ออฟกริด", "ไฟดับ", "สำรองไฟ", "backup", "anti-islanding", "ไฟย้อน"],
-      "keywords": ["grid-tied", "ระบบเชื่อมโครงข่าย", "ระบบสำรองไฟ", "EPS", "โหลดสำรอง", "islanding", "แบตเตอรี่โซลาร์"],
+      "tags": [
+        "on-grid",
+        "ongrid",
+        "ออนกริด",
+        "hybrid",
+        "ไฮบริด",
+        "off-grid",
+        "ออฟกริด",
+        "ไฟดับ",
+        "สำรองไฟ",
+        "backup",
+        "anti-islanding",
+        "ไฟย้อน"
+      ],
+      "keywords": [
+        "grid-tied",
+        "ระบบเชื่อมโครงข่าย",
+        "ระบบสำรองไฟ",
+        "EPS",
+        "โหลดสำรอง",
+        "islanding",
+        "แบตเตอรี่โซลาร์"
+      ],
       "source": "แนวคิดการทำงานทั่วไป; ความสามารถสำรองไฟให้ยืนยันจากรุ่นอุปกรณ์และ single-line diagram",
-      "reviewStatus": "approved"
+      "reviewStatus": "approved",
+      "brainId": "pv-engineering",
+      "aliases": [
+        "ออนกริดไฮบริดออฟกริด",
+        "มีไฟตอนดับไหม",
+        "ระบบสำรองไฟ",
+        "grid tied",
+        "ระบบไฟดับ"
+      ],
+      "connections": [
+        {
+          "target": "solar-pv-units-and-basics",
+          "relation": "depends_on"
+        },
+        {
+          "target": "battery-backup-load-sizing",
+          "relation": "requires"
+        },
+        {
+          "target": "pv-equipment-and-protection",
+          "relation": "uses"
+        },
+        {
+          "target": "solar-electrical-roof-safety",
+          "relation": "protects"
+        },
+        {
+          "target": "thailand-utility-and-permit-verification",
+          "relation": "verifies"
+        },
+        {
+          "target": "solar-commissioning-handover",
+          "relation": "follows"
+        },
+        {
+          "target": "preliminary-pv-sizing-and-yield",
+          "relation": "informs"
+        }
+      ],
+      "visibility": "public"
     },
     {
       "id": "preliminary-pv-sizing-and-yield",
@@ -41,10 +212,68 @@
       "category": "system-design",
       "summary": "เริ่มจาก kWh และช่วงเวลาใช้ไฟ ใช้ข้อมูลแดดและการสูญเสียจริง ไม่กะจากยอดเงินหรือพื้นที่หลังคาอย่างเดียว",
       "content": "ประเมินจากหน่วยไฟย้อนหลัง รูปแบบโหลดรายช่วง และสัดส่วนที่ใช้ไฟในเวลากลางวัน เป้าหมายคือจับคู่การผลิตกับการใช้จริง ไม่ใช่ทำให้กำลังแผงสูงสุดโดยไม่สนใจการส่งออกไฟ แนวคิดผลผลิตเบื้องต้นคือกำลังแผง DC (kWp) คูณผลผลิตจำเพาะ/ชั่วโมงแดดเทียบเท่าของทำเลและช่วงเวลา แล้วปรับด้วยการสูญเสียของระบบ โดยต้องใช้ข้อมูลอ้างอิงพื้นที่ที่เหมาะสม ผลจริงเปลี่ยนตามทิศและมุมแผง เงาบัง ฤดูกาล อุณหภูมิ ฝุ่น การตัดกำลังของอินเวอร์เตอร์ และสภาพอุปกรณ์ ห้ามสรุปขนาดหรือ kWh รายปีจากบิลเงินบาทอย่างเดียว ระบุสมมติฐาน ช่วงความไม่แน่นอน และให้ผู้เชี่ยวชาญทำ simulation/สำรวจหน้างานก่อนใช้เป็นข้อเสนอหรือสัญญา",
-      "tags": ["คำนวณขนาดโซลาร์", "ขนาดระบบ", "ผลผลิตไฟฟ้า", "ผลประหยัด", "kWh", "โหลดกลางวัน", "self-consumption", "เงาบัง", "พื้นที่หลังคา"],
-      "keywords": ["solar yield", "PV sizing", "performance ratio", "ผลผลิตจำเพาะ", "กำลังแผง", "หน่วยไฟต่อเดือน", "simulation", "ประมาณการ"],
+      "tags": [
+        "คำนวณขนาดโซลาร์",
+        "ขนาดระบบ",
+        "ผลผลิตไฟฟ้า",
+        "ผลประหยัด",
+        "kWh",
+        "โหลดกลางวัน",
+        "self-consumption",
+        "เงาบัง",
+        "พื้นที่หลังคา"
+      ],
+      "keywords": [
+        "solar yield",
+        "PV sizing",
+        "performance ratio",
+        "ผลผลิตจำเพาะ",
+        "กำลังแผง",
+        "หน่วยไฟต่อเดือน",
+        "simulation",
+        "ประมาณการ"
+      ],
       "source": "แนวทางประเมินเบื้องต้น; ต้องตรวจข้อมูลอากาศ เงา และแบบจำลองโครงการจริง",
-      "reviewStatus": "needs-review"
+      "reviewStatus": "needs-review",
+      "brainId": "pv-engineering",
+      "aliases": [
+        "คำนวณขนาดแผง",
+        "คำนวณผลผลิตไฟ",
+        "solar sizing",
+        "ขนาดโซลาร์จากบิล",
+        "ประเมิน kWp"
+      ],
+      "connections": [
+        {
+          "target": "solar-pv-units-and-basics",
+          "relation": "requires"
+        },
+        {
+          "target": "consultative-solar-discovery",
+          "relation": "depends_on"
+        },
+        {
+          "target": "roof-shading-site-survey",
+          "relation": "depends_on"
+        },
+        {
+          "target": "solar-savings-and-payback",
+          "relation": "informs"
+        },
+        {
+          "target": "solar-system-types-and-outages",
+          "relation": "relates_to"
+        },
+        {
+          "target": "solar-estimate-disclaimer",
+          "relation": "requires"
+        },
+        {
+          "target": "solar-sales-objections",
+          "relation": "supports"
+        }
+      ],
+      "visibility": "public"
     },
     {
       "id": "battery-backup-load-sizing",
@@ -52,10 +281,67 @@
       "category": "storage",
       "summary": "ออกแบบจากโหลดสำคัญ ระยะเวลาสำรอง กำลังต่อเนื่องและกระชาก ไม่ใช่จากยอดบิลเพียงอย่างเดียว",
       "content": "ทำรายการโหลดที่ต้องสำรองและกำลังขณะทำงาน เวลาที่ต้องใช้ พลังงานรวมต่อช่วงเวลา และกระแสเริ่มต้นของมอเตอร์/คอมเพรสเซอร์ ตรวจทั้งกำลังต่อเนื่องและ surge ของอินเวอร์เตอร์ รวมถึงพลังงานแบตเตอรี่ที่ใช้ได้จริงหลังข้อจำกัดการคายประจุและประสิทธิภาพ ไม่เท่ากับความจุ nameplate เสมอ เลือกแรงดัน เคมีแบตเตอรี่ การสื่อสาร BMS อุณหภูมิ ตำแหน่งติดตั้ง ระบายอากาศ ระยะห่าง และวงจรป้องกันตามคู่มือผู้ผลิตและแบบที่รับรอง แยกวงจรสำรองจากวงจรทั่วไปตามการออกแบบ อย่ารับรองจำนวนชั่วโมงสำรองหากไม่รู้โหลดจริง และอย่าต่อหรือแก้แบตเตอรี่แรงดันสูงด้วยตนเอง",
-      "tags": ["แบตเตอรี่", "battery", "แบตเตอรี่สำรองไฟ", "ความจุแบตเตอรี่", "BMS", "วงจรสำรอง", "โหลดสำรอง", "ไฟดับ", "surge"],
-      "keywords": ["usable capacity", "กำลังต่อเนื่อง", "กระแสเริ่มต้น", "ระยะเวลาสำรอง", "hybrid battery", "backup circuit", "โหลดฉุกเฉิน"],
+      "tags": [
+        "แบตเตอรี่",
+        "battery",
+        "แบตเตอรี่สำรองไฟ",
+        "ความจุแบตเตอรี่",
+        "BMS",
+        "วงจรสำรอง",
+        "โหลดสำรอง",
+        "ไฟดับ",
+        "surge"
+      ],
+      "keywords": [
+        "usable capacity",
+        "กำลังต่อเนื่อง",
+        "กระแสเริ่มต้น",
+        "ระยะเวลาสำรอง",
+        "hybrid battery",
+        "backup circuit",
+        "โหลดฉุกเฉิน"
+      ],
       "source": "แนวทางวิศวกรรมทั่วไป; ตรวจ datasheet, BMS, ข้อกำหนดผู้ผลิตและแบบไฟฟ้าก่อนติดตั้ง",
-      "reviewStatus": "needs-review"
+      "reviewStatus": "needs-review",
+      "brainId": "pv-engineering",
+      "aliases": [
+        "ขนาดแบตเตอรี่",
+        "สำรองไฟได้นานแค่ไหน",
+        "battery sizing",
+        "โหลดสำรอง",
+        "แบตบ้าน"
+      ],
+      "connections": [
+        {
+          "target": "solar-system-types-and-outages",
+          "relation": "part_of"
+        },
+        {
+          "target": "pv-equipment-and-protection",
+          "relation": "requires"
+        },
+        {
+          "target": "solar-electrical-roof-safety",
+          "relation": "protects"
+        },
+        {
+          "target": "solar-commissioning-handover",
+          "relation": "verifies"
+        },
+        {
+          "target": "solar-monitoring-maintenance",
+          "relation": "maintains"
+        },
+        {
+          "target": "solar-pv-units-and-basics",
+          "relation": "depends_on"
+        },
+        {
+          "target": "solar-first-line-troubleshooting",
+          "relation": "relates_to"
+        }
+      ],
+      "visibility": "public"
     },
     {
       "id": "roof-shading-site-survey",
@@ -63,10 +349,67 @@
       "category": "site-survey",
       "summary": "ตรวจโครงสร้าง การรั่วซึม จุดยึด เงา ทางเข้า และเส้นทางเดินระบบก่อนประเมินราคา",
       "content": "สำรวจชนิด อายุ และสภาพหลังคา โครงสร้างรับน้ำหนัก จุดยึดและแนวแป สภาพสนิม/แตกร้าว การกันน้ำเดิม ทางเดินและพื้นที่ทำงาน ความลาดชันและข้อจำกัดการเข้าถึง รวมถึงจุดที่ต้องเจาะหรือผ่านสาย อย่ารับรองว่าหลังคารับน้ำหนักได้จากรูปถ่ายอย่างเดียว บันทึกทิศทางและสิ่งบังแดดตลอดช่วงเวลาที่มีผล ไม่ดูแค่เงา ณ เวลาเดียว ตรวจตำแหน่งตู้ไฟ ระยะทางเดินสาย จุดต่อสายดิน การระบายอากาศ และจุดวางอินเวอร์เตอร์/แบตเตอรี่ ถ่ายภาพหรือระบุตำแหน่งเฉพาะเมื่อได้รับอนุญาต และส่งประเด็นโครงสร้าง/กันซึมให้ผู้มีคุณสมบัติตรวจยืนยัน",
-      "tags": ["สำรวจหลังคา", "หลังคารั่ว", "โครงสร้างหลังคา", "เงาบัง", "เงาต้นไม้", "ทิศหลังคา", "ติดตั้งโซลาร์", "สำรวจหน้างาน"],
-      "keywords": ["roof survey", "shading analysis", "waterproofing", "จุดยึดแผง", "รับน้ำหนัก", "โครงหลังคา", "ทางเดินสาย", "ตำแหน่งอินเวอร์เตอร์"],
+      "tags": [
+        "สำรวจหลังคา",
+        "หลังคารั่ว",
+        "โครงสร้างหลังคา",
+        "เงาบัง",
+        "เงาต้นไม้",
+        "ทิศหลังคา",
+        "ติดตั้งโซลาร์",
+        "สำรวจหน้างาน"
+      ],
+      "keywords": [
+        "roof survey",
+        "shading analysis",
+        "waterproofing",
+        "จุดยึดแผง",
+        "รับน้ำหนัก",
+        "โครงหลังคา",
+        "ทางเดินสาย",
+        "ตำแหน่งอินเวอร์เตอร์"
+      ],
       "source": "รายการตรวจหน้างานเบื้องต้น; วิศวกร/ผู้ติดตั้งต้องยืนยันโครงสร้างและรายละเอียดเฉพาะอาคาร",
-      "reviewStatus": "needs-review"
+      "reviewStatus": "needs-review",
+      "brainId": "installation-ops",
+      "aliases": [
+        "สำรวจหลังคา",
+        "หลังคารั่วโซลาร์",
+        "เงาบังแผง",
+        "roof survey",
+        "ตรวจโครงสร้าง"
+      ],
+      "connections": [
+        {
+          "target": "consultative-solar-discovery",
+          "relation": "follows"
+        },
+        {
+          "target": "preliminary-pv-sizing-and-yield",
+          "relation": "informs"
+        },
+        {
+          "target": "pv-equipment-and-protection",
+          "relation": "informs"
+        },
+        {
+          "target": "solar-installation-project-workflow",
+          "relation": "part_of"
+        },
+        {
+          "target": "solar-electrical-roof-safety",
+          "relation": "requires"
+        },
+        {
+          "target": "solar-commissioning-handover",
+          "relation": "informs"
+        },
+        {
+          "target": "solar-first-line-troubleshooting",
+          "relation": "relates_to"
+        }
+      ],
+      "visibility": "public"
     },
     {
       "id": "pv-equipment-and-protection",
@@ -74,10 +417,72 @@
       "category": "electrical-design",
       "summary": "ตรวจความเข้ากันได้ของแผง สตริง อินเวอร์เตอร์ สายดิน อุปกรณ์ป้องกัน และระบบติดตาม",
       "content": "แบบระบบอาจประกอบด้วยแผง PV โครงยึด สายและหัวต่อ DC สตริง อินเวอร์เตอร์หรือ optimizer อุปกรณ์ตัดตอน DC/AC ตู้ไฟ เบรกเกอร์หรือฟิวส์ตามความจำเป็นของแบบ อุปกรณ์ป้องกัน surge ระบบสายดิน/เชื่อมประสาน ระบบตรวจวัด และแบตเตอรี่/BMS ในระบบที่มี ตรวจช่วงแรงดันและกระแสของแผงกับ MPPT ตามอุณหภูมิและการต่อสตริง ตรวจพิกัดอินเวอร์เตอร์ ขั้วต่อ ขนาดสาย วิธีเดินสาย สภาพแวดล้อม และข้อกำหนดผู้ผลิต อุปกรณ์ป้องกันไม่ได้เลือกแบบเดียวกันทุกโครงการ: จำนวน/ชนิดขึ้นกับการออกแบบ ระบบกราวด์ มาตรฐานที่ใช้ และข้อกำหนดของการไฟฟ้า ห้ามระบุรุ่นหรือพิกัดแทนวิศวกรจากข้อมูลที่ไม่ครบ",
-      "tags": ["อินเวอร์เตอร์", "แผงโซลาร์", "สตริง", "MPPT", "สาย DC", "สาย AC", "เบรกเกอร์", "ฟิวส์", "SPD", "สายดิน", "อุปกรณ์ป้องกัน"],
-      "keywords": ["solar inverter", "PV module", "optimizer", "DC isolator", "surge protection", "earthing", "grounding", "BMS", "datasheet", "single-line diagram"],
+      "tags": [
+        "อินเวอร์เตอร์",
+        "แผงโซลาร์",
+        "สตริง",
+        "MPPT",
+        "สาย DC",
+        "สาย AC",
+        "เบรกเกอร์",
+        "ฟิวส์",
+        "SPD",
+        "สายดิน",
+        "อุปกรณ์ป้องกัน"
+      ],
+      "keywords": [
+        "solar inverter",
+        "PV module",
+        "optimizer",
+        "DC isolator",
+        "surge protection",
+        "earthing",
+        "grounding",
+        "BMS",
+        "datasheet",
+        "single-line diagram"
+      ],
       "source": "แนวทางเลือกอุปกรณ์ทั่วไป; การออกแบบและพิกัดต้องตรวจ datasheet และมาตรฐานที่ใช้กับสถานที่จริง",
-      "reviewStatus": "needs-review"
+      "reviewStatus": "needs-review",
+      "brainId": "pv-engineering",
+      "aliases": [
+        "อุปกรณ์โซลาร์",
+        "เลือกอินเวอร์เตอร์",
+        "ระบบสายดิน",
+        "PV protection",
+        "MPPT string"
+      ],
+      "connections": [
+        {
+          "target": "solar-pv-units-and-basics",
+          "relation": "uses"
+        },
+        {
+          "target": "solar-system-types-and-outages",
+          "relation": "supports"
+        },
+        {
+          "target": "battery-backup-load-sizing",
+          "relation": "informs"
+        },
+        {
+          "target": "solar-electrical-roof-safety",
+          "relation": "protects"
+        },
+        {
+          "target": "solar-installation-project-workflow",
+          "relation": "part_of"
+        },
+        {
+          "target": "solar-commissioning-handover",
+          "relation": "verifies"
+        },
+        {
+          "target": "solar-first-line-troubleshooting",
+          "relation": "maintains"
+        }
+      ],
+      "visibility": "public"
     },
     {
       "id": "solar-installation-project-workflow",
@@ -85,10 +490,70 @@
       "category": "installation",
       "summary": "ลำดับงานที่ช่วยลดการตกหล่น ตั้งแต่เก็บบิลและสำรวจจนทดสอบและสอนใช้งาน",
       "content": "1) รับความยินยอมและเป้าหมายลูกค้า ตรวจบิล/โหลดเบื้องต้น 2) สำรวจหลังคา เงา ระบบไฟ ตู้เมน และตำแหน่งอุปกรณ์ 3) ให้ทีมวิศวกรรมจัดทำผังวางแผง แบบสตริง single-line diagram รายการอุปกรณ์ และประเมินผลผลิต 4) ตรวจข้อกำหนดอาคาร การอนุมัติเจ้าของพื้นที่ และการยื่นเรื่องกับการไฟฟ้าหรือหน่วยงานที่เกี่ยวข้องก่อนเริ่มงาน 5) ยืนยันใบเสนอราคา ขอบเขตงาน การรับประกัน ข้อยกเว้น แผนความปลอดภัย และวันติดตั้ง 6) ติดตั้งโดยทีมที่มีคุณสมบัติ พร้อมป้องกันน้ำและทรัพย์สิน 7) ตรวจ/ทดสอบตามแบบ คู่มือ และข้อกำหนด 8) ส่ง as-built, รายการ serial, ผลทดสอบ คู่มือ วิธีปิดระบบ/ขอความช่วยเหลือ และสอนดู monitoring ให้ลูกค้า ห้ามข้ามการอนุมัติหรือเปิดระบบก่อนผ่านเงื่อนไขที่เกี่ยวข้อง",
-      "tags": ["ขั้นตอนติดตั้ง", "งานติดตั้ง", "ส่งมอบงาน", "สำรวจ", "ขออนุญาต", "การไฟฟ้า", "as-built", "ทดสอบระบบ"],
-      "keywords": ["installation workflow", "project handover", "ใบเสนอราคา", "นัดติดตั้ง", "ตรวจรับ", "เอกสารระบบ", "แผนความปลอดภัย"],
+      "tags": [
+        "ขั้นตอนติดตั้ง",
+        "งานติดตั้ง",
+        "ส่งมอบงาน",
+        "สำรวจ",
+        "ขออนุญาต",
+        "การไฟฟ้า",
+        "as-built",
+        "ทดสอบระบบ"
+      ],
+      "keywords": [
+        "installation workflow",
+        "project handover",
+        "ใบเสนอราคา",
+        "นัดติดตั้ง",
+        "ตรวจรับ",
+        "เอกสารระบบ",
+        "แผนความปลอดภัย"
+      ],
       "source": "เช็กลิสต์โครงการเบื้องต้น; ปรับตามประเภทอาคาร ผู้ให้บริการไฟฟ้า และขอบเขตสัญญา",
-      "reviewStatus": "needs-review"
+      "reviewStatus": "needs-review",
+      "brainId": "installation-ops",
+      "aliases": [
+        "ขั้นตอนติดตั้ง",
+        "กระบวนการติดโซลาร์",
+        "installation checklist",
+        "งานติดตั้ง solar",
+        "ก่อนหลังติดตั้ง"
+      ],
+      "connections": [
+        {
+          "target": "consultative-solar-discovery",
+          "relation": "follows"
+        },
+        {
+          "target": "sales-to-installer-handoff",
+          "relation": "requires"
+        },
+        {
+          "target": "roof-shading-site-survey",
+          "relation": "requires"
+        },
+        {
+          "target": "pv-equipment-and-protection",
+          "relation": "uses"
+        },
+        {
+          "target": "thailand-utility-and-permit-verification",
+          "relation": "requires"
+        },
+        {
+          "target": "solar-electrical-roof-safety",
+          "relation": "requires"
+        },
+        {
+          "target": "solar-commissioning-handover",
+          "relation": "follows"
+        },
+        {
+          "target": "solar-monitoring-maintenance",
+          "relation": "hands_off_to"
+        }
+      ],
+      "visibility": "public"
     },
     {
       "id": "solar-electrical-roof-safety",
@@ -96,10 +561,68 @@
       "category": "safety",
       "summary": "แผงที่ได้รับแสงยังอาจมีแรงดัน DC; ห้ามลูกค้าทำงานบนหลังคาหรือเปิดตู้ไฟเอง",
       "content": "งานบนหลังคาเสี่ยงตกจากที่สูงและทำหลังคาเสียหาย ส่วนแผงที่ได้รับแสงสามารถสร้างแรงดัน DC ได้แม้ตัดไฟ AC หรือไฟจากการไฟฟ้าแล้ว และ DC arc อาจดับยาก การปิดสวิตช์ทั่วไปไม่ได้ทำให้ทุกส่วนปลอดแรงดัน ผู้ปฏิบัติงานต้องผ่านการฝึก ใช้ PPE/ระบบป้องกันตก ล็อกเอาต์/ติดป้าย และตรวจยืนยันสภาวะปลอดภัยตามขั้นตอนและคู่มือ ห้ามจับสายหรือหัวต่อ PV ห้ามเปิดตู้/แก้ไขอุปกรณ์ที่มีไฟ ห้าม bypass เบรกเกอร์หรือ protection และห้ามให้คำแนะนำ DIY แก่ลูกค้า หากมีกลิ่นไหม้ ควัน ประกายไฟ เสียงผิดปกติ ความร้อน หรือเบรกเกอร์ตัดซ้ำ ให้อยู่ห่างจากอุปกรณ์ ไม่สัมผัสน้ำ/สายไฟ และติดต่อผู้ติดตั้งหรือบริการฉุกเฉินตามสถานการณ์ ให้ช่างที่มีคุณสมบัติตรวจเท่านั้น",
-      "tags": ["ความปลอดภัย", "ไฟฟ้าดูด", "ไฟ DC", "ไฟไหม้", "หลังคา", "อาร์กไฟฟ้า", "เบรกเกอร์ตัด", "ซ่อมโซลาร์", "ห้าม DIY"],
-      "keywords": ["electrical safety", "PV DC hazard", "arc flash", "fall protection", "lockout tagout", "LOTO", "ไฟไหม้โซลาร์", "กลิ่นไหม้"],
+      "tags": [
+        "ความปลอดภัย",
+        "ไฟฟ้าดูด",
+        "ไฟ DC",
+        "ไฟไหม้",
+        "หลังคา",
+        "อาร์กไฟฟ้า",
+        "เบรกเกอร์ตัด",
+        "ซ่อมโซลาร์",
+        "ห้าม DIY"
+      ],
+      "keywords": [
+        "electrical safety",
+        "PV DC hazard",
+        "arc flash",
+        "fall protection",
+        "lockout tagout",
+        "LOTO",
+        "ไฟไหม้โซลาร์",
+        "กลิ่นไหม้"
+      ],
       "source": "ข้อความความปลอดภัยทั่วไป; ขั้นตอนจริงต้องปฏิบัติตามกฎหมาย คู่มือ และแผนงานของผู้รับผิดชอบ",
-      "reviewStatus": "approved"
+      "reviewStatus": "approved",
+      "brainId": "safety-quality",
+      "aliases": [
+        "ไฟ DC อันตรายไหม",
+        "ความปลอดภัยช่างติดตั้ง",
+        "ห้ามซ่อมโซลาร์เอง",
+        "PV safety",
+        "ไฟไหม้โซลาร์"
+      ],
+      "connections": [
+        {
+          "target": "roof-shading-site-survey",
+          "relation": "protects"
+        },
+        {
+          "target": "pv-equipment-and-protection",
+          "relation": "protects"
+        },
+        {
+          "target": "battery-backup-load-sizing",
+          "relation": "protects"
+        },
+        {
+          "target": "solar-installation-project-workflow",
+          "relation": "governs"
+        },
+        {
+          "target": "solar-commissioning-handover",
+          "relation": "requires"
+        },
+        {
+          "target": "solar-first-line-troubleshooting",
+          "relation": "governs"
+        },
+        {
+          "target": "privacy-and-consent",
+          "relation": "relates_to"
+        }
+      ],
+      "visibility": "public"
     },
     {
       "id": "solar-commissioning-handover",
@@ -107,10 +630,67 @@
       "category": "commissioning",
       "summary": "ทดสอบตามแบบและคู่มือโดยช่างก่อนจ่ายไฟ พร้อมเอกสารและข้อมูลระบบที่ตรวจย้อนกลับได้",
       "content": "ผู้รับผิดชอบที่มีคุณสมบัติตรวจความตรงกันกับแบบและ nameplate, ความแน่นและสภาพขั้วต่อ, polarity และค่าที่วัดได้ของสตริงเทียบกับข้อกำหนด, ฉนวน/ความต่อเนื่องของสายดินตามวิธีที่อนุญาต, อุปกรณ์ตัดตอนและป้องกัน, การตั้งค่าอินเวอร์เตอร์และ protection, การสื่อสาร BMS/แบตเตอรี่, anti-islanding และการเชื่อมต่อการไฟฟ้าตามเงื่อนไขที่ได้รับอนุมัติ ตรวจทิศทาง CT/meter และ export limit เฉพาะเมื่อมีในแบบ ยืนยัน monitoring แจ้งเตือน และบันทึกค่าทดสอบก่อนส่งมอบ จัดเก็บ as-built, serial number, คู่มือและประวัติ commissioning ค่าเกณฑ์ทดสอบและลำดับเปิดปิดให้ยึดคู่มือรุ่นอุปกรณ์และมาตรฐานที่โครงการใช้ ไม่ใช้เช็กลิสต์ทั่วไปแทนขั้นตอนของวิศวกร",
-      "tags": ["commissioning", "ทดสอบระบบ", "ตรวจรับระบบ", "เปิดระบบ", "ค่าแรงดัน", "polarity", "anti-islanding", "export limit", "ส่งมอบ"],
-      "keywords": ["commissioning checklist", "insulation test", "string test", "CT direction", "monitoring", "serial number", "ผลทดสอบ"],
+      "tags": [
+        "commissioning",
+        "ทดสอบระบบ",
+        "ตรวจรับระบบ",
+        "เปิดระบบ",
+        "ค่าแรงดัน",
+        "polarity",
+        "anti-islanding",
+        "export limit",
+        "ส่งมอบ"
+      ],
+      "keywords": [
+        "commissioning checklist",
+        "insulation test",
+        "string test",
+        "CT direction",
+        "monitoring",
+        "serial number",
+        "ผลทดสอบ"
+      ],
       "source": "เช็กลิสต์ทดสอบตัวอย่าง; ค่าทดสอบและวิธีปฏิบัติต้องตามข้อกำหนดของโครงการ/ผู้ผลิต",
-      "reviewStatus": "needs-review"
+      "reviewStatus": "needs-review",
+      "brainId": "installation-ops",
+      "aliases": [
+        "ตรวจรับโซลาร์",
+        "ทดสอบก่อนเปิดระบบ",
+        "commissioning checklist",
+        "ส่งมอบระบบ",
+        "ตรวจระบบไฟ"
+      ],
+      "connections": [
+        {
+          "target": "solar-installation-project-workflow",
+          "relation": "follows"
+        },
+        {
+          "target": "pv-equipment-and-protection",
+          "relation": "verifies"
+        },
+        {
+          "target": "solar-system-types-and-outages",
+          "relation": "verifies"
+        },
+        {
+          "target": "battery-backup-load-sizing",
+          "relation": "verifies"
+        },
+        {
+          "target": "solar-electrical-roof-safety",
+          "relation": "requires"
+        },
+        {
+          "target": "solar-monitoring-maintenance",
+          "relation": "hands_off_to"
+        },
+        {
+          "target": "thailand-utility-and-permit-verification",
+          "relation": "requires"
+        }
+      ],
+      "visibility": "public"
     },
     {
       "id": "solar-monitoring-maintenance",
@@ -118,10 +698,66 @@
       "category": "maintenance",
       "summary": "เทียบผลจริงกับ baseline โดยคำนึงถึงสภาพอากาศและฤดูกาล; งานตรวจหลังคาให้ช่างทำ",
       "content": "บันทึก baseline ผลผลิต การใช้ไฟ และ alarm หลังส่งมอบ แล้วเทียบช่วงเวลาเดียวกันโดยพิจารณาเมฆ ฤดูกาล เงา การหยุดระบบ และการสื่อสาร ไม่สรุปว่าอุปกรณ์เสียจากวันที่แดดน้อยวันเดียว ลูกค้าดูแอปและแจ้งรหัสเตือนได้ แต่ไม่ควรขึ้นหลังคาหรือเปิดตู้ไฟ การทำความสะอาดแผงต้องทำเมื่อคู่มืออนุญาตและทำได้อย่างปลอดภัย ห้ามฉีดน้ำแรงหรือเหยียบแผงหากผู้ผลิตไม่อนุญาต ให้ผู้มีคุณสมบัติตรวจการยึดจับ รอยรั่ว สายและหัวต่อ อุปกรณ์ป้องกัน alarm และแบตเตอรี่ตามตารางผู้ผลิต รวมถึงหลังพายุหรือเหตุผิดปกติ แยกการรับประกันสินค้า ประสิทธิภาพแผง อินเวอร์เตอร์ แบตเตอรี่ และฝีมือติดตั้ง เพราะผู้รับผิดชอบและเงื่อนไขต่างกัน",
-      "tags": ["ดูแลโซลาร์", "บำรุงรักษา", "monitoring", "ผลผลิตลดลง", "แผงสกปรก", "alarm", "รับประกัน", "หลังคารั่ว"],
-      "keywords": ["maintenance", "monitoring app", "inverter alarm", "performance baseline", "ล้างแผง", "ตารางบำรุงรักษา", "warranty"],
+      "tags": [
+        "ดูแลโซลาร์",
+        "บำรุงรักษา",
+        "monitoring",
+        "ผลผลิตลดลง",
+        "แผงสกปรก",
+        "alarm",
+        "รับประกัน",
+        "หลังคารั่ว"
+      ],
+      "keywords": [
+        "maintenance",
+        "monitoring app",
+        "inverter alarm",
+        "performance baseline",
+        "ล้างแผง",
+        "ตารางบำรุงรักษา",
+        "warranty"
+      ],
       "source": "แนวทางดูแลทั่วไป; ตารางและวิธีบำรุงรักษาให้ตามคู่มืออุปกรณ์และสัญญารับประกัน",
-      "reviewStatus": "needs-review"
+      "reviewStatus": "needs-review",
+      "brainId": "service-care",
+      "aliases": [
+        "ดูแลแผงโซลาร์",
+        "บำรุงรักษาโซลาร์",
+        "monitoring",
+        "ล้างแผง",
+        "solar maintenance"
+      ],
+      "connections": [
+        {
+          "target": "solar-commissioning-handover",
+          "relation": "follows"
+        },
+        {
+          "target": "solar-first-line-troubleshooting",
+          "relation": "uses"
+        },
+        {
+          "target": "pv-equipment-and-protection",
+          "relation": "maintains"
+        },
+        {
+          "target": "battery-backup-load-sizing",
+          "relation": "maintains"
+        },
+        {
+          "target": "solar-electrical-roof-safety",
+          "relation": "requires"
+        },
+        {
+          "target": "solar-savings-and-payback",
+          "relation": "informs"
+        },
+        {
+          "target": "solar-estimate-disclaimer",
+          "relation": "relates_to"
+        }
+      ],
+      "visibility": "public"
     },
     {
       "id": "solar-first-line-troubleshooting",
@@ -129,10 +765,65 @@
       "category": "troubleshooting",
       "summary": "เก็บข้อมูลอาการและรหัสเตือนอย่างปลอดภัย แล้วส่งต่อผู้ติดตั้ง ไม่แนะนำให้เปิดตู้หรือ reset ซ้ำ",
       "content": "เมื่อผลผลิตลดลง ให้ถามตั้งแต่เมื่อไร ลดลงทั้งระบบหรือบางช่วง มีเมฆ/เงา/สิ่งกีดขวาง แอปหรืออินเวอร์เตอร์แสดง alarm ใด ระบบสื่อสารออนไลน์หรือไม่ และมีการไฟฟ้าดับหรือไม่ ขอภาพหน้าจอหรือรหัสเตือนจากระยะปลอดภัยโดยไม่ให้เปิดฝาครอบ อาการ inverter offline อาจเป็นเครือข่ายสื่อสารไม่ใช่ระบบไม่ผลิต; On-grid อาจหยุดจ่ายระหว่างไฟการไฟฟ้าดับตามการป้องกันปกติ หากมีเบรกเกอร์ตัดซ้ำ กลิ่นไหม้ ควัน เสียง/ความร้อนผิดปกติ น้ำเข้าตู้ หรือสายเสียหาย ให้หยุดเข้าใกล้ ไม่เปิดปิด/รีเซ็ตซ้ำ และส่งต่อช่างทันที ลูกค้าไม่ควรถอดหัวต่อ ล้างตู้ สับอุปกรณ์ที่ไม่รู้หน้าที่ หรือปีนตรวจแผง ให้ผู้ติดตั้งตรวจ log และค่าทางไฟฟ้าตามขั้นตอน",
-      "tags": ["แก้ปัญหาโซลาร์", "อินเวอร์เตอร์ไม่ทำงาน", "ผลผลิตลด", "เบรกเกอร์ตัด", "ไฟดับ", "รหัสเตือน", "กลิ่นไหม้", "แจ้งช่าง"],
-      "keywords": ["troubleshooting", "inverter offline", "fault code", "low production", "system alarm", "ติดต่อผู้ติดตั้ง"],
+      "tags": [
+        "แก้ปัญหาโซลาร์",
+        "อินเวอร์เตอร์ไม่ทำงาน",
+        "ผลผลิตลด",
+        "เบรกเกอร์ตัด",
+        "ไฟดับ",
+        "รหัสเตือน",
+        "กลิ่นไหม้",
+        "แจ้งช่าง"
+      ],
+      "keywords": [
+        "troubleshooting",
+        "inverter offline",
+        "fault code",
+        "low production",
+        "system alarm",
+        "ติดต่อผู้ติดตั้ง"
+      ],
       "source": "แนวทางคัดกรองเพื่อความปลอดภัย; การวินิจฉัยและซ่อมต้องให้ช่างที่มีคุณสมบัติ",
-      "reviewStatus": "needs-review"
+      "reviewStatus": "needs-review",
+      "brainId": "service-care",
+      "aliases": [
+        "โซลาร์เสียทำอย่างไร",
+        "อินเวอร์เตอร์แจ้งเตือน",
+        "แก้ปัญหา solar",
+        "ไฟโซลาร์ไม่ผลิต",
+        "troubleshoot inverter"
+      ],
+      "connections": [
+        {
+          "target": "solar-monitoring-maintenance",
+          "relation": "uses"
+        },
+        {
+          "target": "solar-electrical-roof-safety",
+          "relation": "requires"
+        },
+        {
+          "target": "pv-equipment-and-protection",
+          "relation": "depends_on"
+        },
+        {
+          "target": "solar-commissioning-handover",
+          "relation": "documents"
+        },
+        {
+          "target": "solar-installation-project-workflow",
+          "relation": "escalates_to"
+        },
+        {
+          "target": "battery-backup-load-sizing",
+          "relation": "relates_to"
+        },
+        {
+          "target": "solar-sales-objections",
+          "relation": "informs"
+        }
+      ],
+      "visibility": "public"
     },
     {
       "id": "solar-savings-and-payback",
@@ -140,10 +831,67 @@
       "category": "sales-finance",
       "summary": "ประเมินจากพลังงานที่ใช้เองได้ ค่าไฟจริง ค่าใช้จ่ายตลอดอายุ และสมมติฐานที่แจ้งชัด ไม่รับประกันคืนทุน",
       "content": "การลดค่าไฟขึ้นกับพลังงาน PV ที่ใช้เองได้ในช่วงผลิต อัตราค่าไฟที่หลีกเลี่ยงได้ โครงสร้างค่าไฟและค่าบริการ เงื่อนไขการส่งออกไฟ ค่าอุปกรณ์ ติดตั้ง บำรุงรักษา ประกัน การเงิน และการเปลี่ยนอะไหล่ตลอดอายุระบบ พลังงานที่ผลิตเกินโหลดไม่ได้มีมูลค่าเท่ากับพลังงานที่ใช้เองเสมอ อธิบายกรณีฐาน/กรณีต่ำและสูงเมื่อมีข้อมูล พร้อมระบุแหล่งค่าไฟและสมมติฐาน ห้ามใช้ตัวเลขประหยัดจากค่าเฉลี่ยโดยไม่แจ้งที่มา ห้ามรับประกันระยะคืนทุนหรือผลตอบแทน และอย่ารวมส่วนลด ภาษี เงินสนับสนุน หรือสินเชื่อจนกว่าจะตรวจสิทธิ เงื่อนไข และวันที่มีผลกับแหล่งที่เกี่ยวข้องจริง",
-      "tags": ["คุ้มค่าโซลาร์", "คืนทุน", "ผลประหยัด", "ค่าไฟ", "ราคา", "สินเชื่อ", "ROI", "ส่งออกไฟ", "บิลค่าไฟ"],
-      "keywords": ["payback period", "return on investment", "self-consumption", "ค่าใช้จ่ายตลอดอายุ", "ค่าไฟต่อหน่วย", "ค่า maintenance", "ประมาณการราคา"],
+      "tags": [
+        "คุ้มค่าโซลาร์",
+        "คืนทุน",
+        "ผลประหยัด",
+        "ค่าไฟ",
+        "ราคา",
+        "สินเชื่อ",
+        "ROI",
+        "ส่งออกไฟ",
+        "บิลค่าไฟ"
+      ],
+      "keywords": [
+        "payback period",
+        "return on investment",
+        "self-consumption",
+        "ค่าใช้จ่ายตลอดอายุ",
+        "ค่าไฟต่อหน่วย",
+        "ค่า maintenance",
+        "ประมาณการราคา"
+      ],
       "source": "แนวทางประเมินทางการเงิน; ราคาและอัตราที่ใช้ต้องมาจากใบเสนอราคา/ประกาศล่าสุด",
-      "reviewStatus": "needs-review"
+      "reviewStatus": "needs-review",
+      "brainId": "solar-finance",
+      "aliases": [
+        "คืนทุนโซลาร์",
+        "ประหยัดค่าไฟเท่าไร",
+        "solar payback",
+        "คุ้มไหมติดโซลาร์",
+        "ROI โซลาร์"
+      ],
+      "connections": [
+        {
+          "target": "solar-pv-units-and-basics",
+          "relation": "requires"
+        },
+        {
+          "target": "preliminary-pv-sizing-and-yield",
+          "relation": "depends_on"
+        },
+        {
+          "target": "consultative-solar-discovery",
+          "relation": "depends_on"
+        },
+        {
+          "target": "solar-estimate-disclaimer",
+          "relation": "requires"
+        },
+        {
+          "target": "solar-policy-review-needed",
+          "relation": "verifies"
+        },
+        {
+          "target": "thailand-utility-and-permit-verification",
+          "relation": "depends_on"
+        },
+        {
+          "target": "solar-sales-objections",
+          "relation": "supports"
+        }
+      ],
+      "visibility": "public"
     },
     {
       "id": "thailand-utility-and-permit-verification",
@@ -151,10 +899,64 @@
       "category": "compliance",
       "summary": "ตรวจข้อกำหนดตามพื้นที่และประเภทระบบกับ PEA/MEA และหน่วยงานที่เกี่ยวข้องก่อนยืนยันกำหนดติดตั้ง",
       "content": "ขั้นตอนและเอกสารสำหรับติดตั้ง เชื่อมต่อขนาน ส่งออกไฟ อนุมัติอาคาร และใบอนุญาตอาจขึ้นกับพื้นที่ ผู้ให้บริการไฟฟ้า ประเภทและขนาดระบบ เจ้าของอาคาร และประกาศที่มีผลในขณะยื่นงาน อย่าเหมารวมว่าโครงการไม่ต้องขออนุญาต หรือยืนยันอัตรารับซื้อ/โควตา/ระยะเวลาดำเนินการจากข้อมูลเก่า ให้ระบุการไฟฟ้าที่ดูแลพื้นที่ (เช่น PEA หรือ MEA) แล้วตรวจแบบฟอร์มและหลักเกณฑ์ฉบับล่าสุดโดยตรงกับการไฟฟ้า หน่วยงานท้องถิ่น และวิศวกรที่รับผิดชอบ แจ้งลูกค้าว่ากำหนดเริ่มงานอาจขึ้นกับการอนุมัติเป็นลายลักษณ์อักษร",
-      "tags": ["PEA", "MEA", "การไฟฟ้า", "ขออนุญาต", "กฎหมายโซลาร์", "เชื่อมต่อระบบ", "ขายไฟคืน", "อัตรารับซื้อ", "ใบอนุญาต"],
-      "keywords": ["utility interconnection", "grid connection", "net billing", "export tariff", "ใบอนุญาตติดตั้ง", "ข้อกำหนดปัจจุบัน", "เอกสาร PEA", "เอกสาร MEA"],
+      "tags": [
+        "PEA",
+        "MEA",
+        "การไฟฟ้า",
+        "ขออนุญาต",
+        "กฎหมายโซลาร์",
+        "เชื่อมต่อระบบ",
+        "ขายไฟคืน",
+        "อัตรารับซื้อ",
+        "ใบอนุญาต"
+      ],
+      "keywords": [
+        "utility interconnection",
+        "grid connection",
+        "net billing",
+        "export tariff",
+        "ใบอนุญาตติดตั้ง",
+        "ข้อกำหนดปัจจุบัน",
+        "เอกสาร PEA",
+        "เอกสาร MEA"
+      ],
       "source": "หัวข้อต้องตรวจประกาศและข้อกำหนดปัจจุบันจาก PEA/MEA/หน่วยงานท้องถิ่นก่อนใช้อ้างอิง",
-      "reviewStatus": "needs-review"
+      "reviewStatus": "needs-review",
+      "brainId": "th-compliance",
+      "aliases": [
+        "ขออนุญาตติดตั้ง solar",
+        "PEA solar",
+        "MEA solar",
+        "ขายไฟคืน",
+        "เอกสารเชื่อมต่อไฟ"
+      ],
+      "connections": [
+        {
+          "target": "solar-installation-project-workflow",
+          "relation": "governs"
+        },
+        {
+          "target": "solar-system-types-and-outages",
+          "relation": "verifies"
+        },
+        {
+          "target": "solar-savings-and-payback",
+          "relation": "verifies"
+        },
+        {
+          "target": "solar-policy-review-needed",
+          "relation": "uses"
+        },
+        {
+          "target": "solar-commissioning-handover",
+          "relation": "requires"
+        },
+        {
+          "target": "privacy-and-consent",
+          "relation": "relates_to"
+        }
+      ],
+      "visibility": "public"
     },
     {
       "id": "solar-sales-objections",
@@ -162,10 +964,65 @@
       "category": "sales",
       "summary": "รับฟังความกังวลก่อนตอบด้วยข้อมูล ไม่กดดันและไม่สัญญาตัวเลขที่ยังไม่มีหลักฐาน",
       "content": "เมื่อลูกค้าถามว่าคุ้มไหม ให้ถามบิลและช่วงเวลาใช้ไฟก่อนอธิบายว่าเงินประหยัดขึ้นกับการใช้ไฟเองและข้อเสนอจริง ถ้าถามว่าไฟดับแล้วยังมีไฟไหม ให้อธิบายความต่าง On-grid กับวงจรสำรองของ Hybrid และตรวจรุ่นก่อนตอบ ถ้ากังวลหลังคารั่ว ให้เสนอสำรวจชนิดหลังคา จุดยึด วิธีทำกันน้ำ ขอบเขตงาน และการรับประกันโดยไม่ยืนยันว่าไม่มีโอกาสรั่ว ถ้ากังวลแบตเตอรี่ ให้ถามว่าโหลดใดจำเป็นและต้องการสำรองนานเท่าไร ถ้ายังไม่ทราบ ให้บอกว่าจะตรวจสอบกับทีมวิศวกรแทนการเดา ตอบคำถามทีละประเด็น ยอมรับข้อจำกัด ให้ทางเลือกและขั้นตอนถัดไปโดยไม่สร้างความเร่งด่วนหรือกดดันให้ตัดสินใจ",
-      "tags": ["ข้อโต้แย้งลูกค้า", "ลูกค้าถาม", "คุ้มไหม", "ไฟดับ", "หลังคารั่ว", "แบตเตอรี่", "ราคาโซลาร์", "ขายโซลาร์"],
-      "keywords": ["sales objection", "customer concern", "คำถามก่อนซื้อ", "เปรียบเทียบระบบ", "การนำเสนอ", "ปิดการขายอย่างรับผิดชอบ"],
+      "tags": [
+        "ข้อโต้แย้งลูกค้า",
+        "ลูกค้าถาม",
+        "คุ้มไหม",
+        "ไฟดับ",
+        "หลังคารั่ว",
+        "แบตเตอรี่",
+        "ราคาโซลาร์",
+        "ขายโซลาร์"
+      ],
+      "keywords": [
+        "sales objection",
+        "customer concern",
+        "คำถามก่อนซื้อ",
+        "เปรียบเทียบระบบ",
+        "การนำเสนอ",
+        "ปิดการขายอย่างรับผิดชอบ"
+      ],
       "source": "แนวทางการสื่อสารและการขายเชิงที่ปรึกษา",
-      "reviewStatus": "approved"
+      "reviewStatus": "approved",
+      "brainId": "solar-sales",
+      "aliases": [
+        "ตอบลูกค้าเรื่องโซลาร์",
+        "ข้อกังวลก่อนซื้อ",
+        "หลังคารั่วไหม",
+        "โซลาร์คุ้มไหม",
+        "sales objection"
+      ],
+      "connections": [
+        {
+          "target": "consultative-solar-discovery",
+          "relation": "uses"
+        },
+        {
+          "target": "solar-savings-and-payback",
+          "relation": "informs"
+        },
+        {
+          "target": "solar-system-types-and-outages",
+          "relation": "informs"
+        },
+        {
+          "target": "roof-shading-site-survey",
+          "relation": "hands_off_to"
+        },
+        {
+          "target": "solar-estimate-disclaimer",
+          "relation": "requires"
+        },
+        {
+          "target": "sales-to-installer-handoff",
+          "relation": "follows"
+        },
+        {
+          "target": "solar-first-line-troubleshooting",
+          "relation": "escalates_to"
+        }
+      ],
+      "visibility": "public"
     },
     {
       "id": "sales-to-installer-handoff",
@@ -173,10 +1030,63 @@
       "category": "handoff",
       "summary": "แยกข้อมูลยืนยันแล้ว สมมติฐาน และข้อมูลที่ต้องเก็บเพิ่มก่อนให้วิศวกรออกแบบ",
       "content": "ส่งต่อเป้าหมายลูกค้าและความยินยอม ข้อมูลบิลที่มีหน่วยและช่วงเวลาใช้ไฟ โหลดสำคัญและเวลาทำงาน พื้นที่โครงการระดับที่จำเป็น ระบบไฟและจำนวนเฟสถ้าทราบ รูปแบบ/สภาพหลังคาและเงาที่สังเกตได้ ความต้องการสำรองไฟ ขอบเขตงบประมาณ/ช่วงเวลา และข้อจำกัดการเข้าพื้นที่ ระบุแหล่งข้อมูลและวันที่รับข้อมูล ทำเครื่องหมายให้ชัดว่าอะไรเป็นข้อมูลลูกค้ายืนยัน อะไรเป็นค่าประมาณ อะไรยังไม่สำรวจ ห้ามฝ่ายขายให้ค่าพิกัดสาย อุปกรณ์ป้องกัน โครงสร้างรับน้ำหนัก หรือรับรองราคา/ผลผลิตแทนทีมวิศวกรรม ขอความยินยอมก่อนส่งภาพบิลหรือข้อมูลติดต่อ และส่งต่อเฉพาะข้อมูลจำเป็น",
-      "tags": ["ส่งต่อทีมติดตั้ง", "ทีมวิศวกร", "ข้อมูลลูกค้า", "handoff", "ข้อมูลหน้างาน", "รายการสำรวจ", "ใบเสนอราคา"],
-      "keywords": ["sales handoff", "installer handoff", "ข้อมูลก่อนสำรวจ", "ข้อมูลยืนยัน", "สมมติฐาน", "รายการข้อมูลโครงการ"],
+      "tags": [
+        "ส่งต่อทีมติดตั้ง",
+        "ทีมวิศวกร",
+        "ข้อมูลลูกค้า",
+        "handoff",
+        "ข้อมูลหน้างาน",
+        "รายการสำรวจ",
+        "ใบเสนอราคา"
+      ],
+      "keywords": [
+        "sales handoff",
+        "installer handoff",
+        "ข้อมูลก่อนสำรวจ",
+        "ข้อมูลยืนยัน",
+        "สมมติฐาน",
+        "รายการข้อมูลโครงการ"
+      ],
       "source": "แนวทางประสานฝ่ายขายและทีมเทคนิค; ปรับตามกระบวนการและการคุ้มครองข้อมูลขององค์กร",
-      "reviewStatus": "approved"
+      "reviewStatus": "approved",
+      "brainId": "solar-sales",
+      "aliases": [
+        "ส่งต่องานติดตั้ง",
+        "ข้อมูลให้ทีมช่าง",
+        "sales handoff",
+        "ข้อมูลสำรวจก่อนเสนอราคา"
+      ],
+      "connections": [
+        {
+          "target": "consultative-solar-discovery",
+          "relation": "follows"
+        },
+        {
+          "target": "solar-installation-project-workflow",
+          "relation": "hands_off_to"
+        },
+        {
+          "target": "privacy-and-consent",
+          "relation": "requires"
+        },
+        {
+          "target": "roof-shading-site-survey",
+          "relation": "informs"
+        },
+        {
+          "target": "solar-savings-and-payback",
+          "relation": "documents"
+        },
+        {
+          "target": "solar-system-types-and-outages",
+          "relation": "informs"
+        },
+        {
+          "target": "solar-sales-objections",
+          "relation": "relates_to"
+        }
+      ],
+      "visibility": "public"
     },
     {
       "id": "solar-estimate-disclaimer",
@@ -184,10 +1094,49 @@
       "category": "sales-finance",
       "summary": "ตัวเลขระบบโซลาร์เป็นประมาณการ ไม่ใช่ใบเสนอราคาหรือการรับประกันผลประหยัด",
       "content": "อธิบายว่าผลประเมินจากบิลและคำตอบเป็นเพียงข้อมูลเบื้องต้น การออกแบบจริงต้องตรวจสอบบิลย้อนหลัง ทิศทางและสภาพหลังคา เงาบัง ระบบไฟฟ้า อุปกรณ์ การรับประกัน และเงื่อนไขหน้างาน ห้ามรับประกันการประหยัดหรือระยะคืนทุน",
-      "tags": ["ประมาณการ", "ผลประหยัด", "คืนทุน", "สำรวจหน้างาน"],
-      "keywords": ["ใบเสนอราคา", "ผลคำนวณเบื้องต้น", "รับประกันผลผลิต"],
+      "tags": [
+        "ประมาณการ",
+        "ผลประหยัด",
+        "คืนทุน",
+        "สำรวจหน้างาน"
+      ],
+      "keywords": [
+        "ใบเสนอราคา",
+        "ผลคำนวณเบื้องต้น",
+        "รับประกันผลผลิต"
+      ],
       "source": "Product guidance",
-      "reviewStatus": "approved"
+      "reviewStatus": "approved",
+      "brainId": "solar-finance",
+      "aliases": [
+        "ผลประเมินเบื้องต้น",
+        "ประมาณการไม่รับประกัน",
+        "ข้อจำกัดผลคำนวณ",
+        "estimate disclaimer"
+      ],
+      "connections": [
+        {
+          "target": "preliminary-pv-sizing-and-yield",
+          "relation": "verifies"
+        },
+        {
+          "target": "solar-savings-and-payback",
+          "relation": "protects"
+        },
+        {
+          "target": "solar-policy-review-needed",
+          "relation": "requires"
+        },
+        {
+          "target": "consultative-solar-discovery",
+          "relation": "informs"
+        },
+        {
+          "target": "privacy-and-consent",
+          "relation": "relates_to"
+        }
+      ],
+      "visibility": "public"
     },
     {
       "id": "solar-policy-review-needed",
@@ -195,10 +1144,53 @@
       "category": "compliance",
       "summary": "ต้องตรวจสอบสิทธิและประกาศปัจจุบันก่อนสื่อสารกับลูกค้า",
       "content": "อย่ายืนยันเงินสนับสนุน การลดหย่อนภาษี โควตา อัตรารับซื้อไฟฟ้า หรือสิทธิสินเชื่อว่าใช้ได้แน่นอน ให้แจ้งว่าเป็นข้อมูลสมมติในเครื่องคำนวณและต้องตรวจสอบคุณสมบัติ ประกาศ หน่วยงาน และวันที่มีผลล่าสุดก่อนเสนอขาย",
-      "tags": ["เงินสนับสนุน", "ภาษี", "สินเชื่อ", "กฎระเบียบ", "นโยบาย", "สิทธิประโยชน์"],
-      "keywords": ["มาตรการรัฐ", "ลดหย่อนภาษี", "อัตรารับซื้อไฟ", "government incentive"],
+      "tags": [
+        "เงินสนับสนุน",
+        "ภาษี",
+        "สินเชื่อ",
+        "กฎระเบียบ",
+        "นโยบาย",
+        "สิทธิประโยชน์"
+      ],
+      "keywords": [
+        "มาตรการรัฐ",
+        "ลดหย่อนภาษี",
+        "อัตรารับซื้อไฟ",
+        "government incentive"
+      ],
       "source": "Needs legal/product verification",
-      "reviewStatus": "needs-review"
+      "reviewStatus": "needs-review",
+      "brainId": "th-compliance",
+      "aliases": [
+        "สิทธิประโยชน์รัฐ",
+        "ภาษีโซลาร์",
+        "อัตรารับซื้อไฟ",
+        "นโยบายล่าสุด",
+        "ตรวจสอบสิทธิ"
+      ],
+      "connections": [
+        {
+          "target": "thailand-utility-and-permit-verification",
+          "relation": "follows"
+        },
+        {
+          "target": "solar-savings-and-payback",
+          "relation": "governs"
+        },
+        {
+          "target": "solar-estimate-disclaimer",
+          "relation": "informs"
+        },
+        {
+          "target": "solar-sales-objections",
+          "relation": "informs"
+        },
+        {
+          "target": "solar-installation-project-workflow",
+          "relation": "verifies"
+        }
+      ],
+      "visibility": "public"
     },
     {
       "id": "privacy-and-consent",
@@ -206,10 +1198,134 @@
       "category": "privacy",
       "summary": "เก็บข้อมูลเท่าที่จำเป็นและใช้ตามวัตถุประสงค์ที่แจ้งไว้",
       "content": "อธิบายให้ลูกค้าทราบว่าคำตอบและไฟล์แนบอาจถูกจัดเก็บเพื่อจัดทำรายงานและให้ทีมที่ปรึกษาติดต่อกลับ หากเปิดใช้ AI ข้อมูลที่จำเป็นอาจถูกส่งไปยังผู้ให้บริการโมเดลที่ผู้ดูแลระบบเลือกไว้ ห้ามขอข้อมูลส่วนบุคคลเกินจำเป็น และเคารพการถอนความยินยอมตามกระบวนการของเจ้าของข้อมูล",
-      "tags": ["PDPA", "ความเป็นส่วนตัว", "ความยินยอม", "ข้อมูลส่วนบุคคล"],
-      "keywords": ["privacy", "consent", "ถอนความยินยอม", "ข้อมูลลูกค้า"],
+      "tags": [
+        "PDPA",
+        "ความเป็นส่วนตัว",
+        "ความยินยอม",
+        "ข้อมูลส่วนบุคคล"
+      ],
+      "keywords": [
+        "privacy",
+        "consent",
+        "ถอนความยินยอม",
+        "ข้อมูลลูกค้า"
+      ],
       "source": "Product guidance",
-      "reviewStatus": "approved"
+      "reviewStatus": "approved",
+      "brainId": "ultra-core",
+      "aliases": [
+        "ความยินยอมข้อมูล",
+        "ข้อมูลส่วนตัวลูกค้า",
+        "PDPA",
+        "privacy consent",
+        "การใช้ข้อมูล"
+      ],
+      "connections": [
+        {
+          "target": "consultative-solar-discovery",
+          "relation": "governs"
+        },
+        {
+          "target": "sales-to-installer-handoff",
+          "relation": "protects"
+        },
+        {
+          "target": "solar-installation-project-workflow",
+          "relation": "protects"
+        },
+        {
+          "target": "solar-sales-objections",
+          "relation": "relates_to"
+        },
+        {
+          "target": "thailand-utility-and-permit-verification",
+          "relation": "relates_to"
+        }
+      ],
+      "visibility": "public"
     }
-  ]
+  ],
+  "brains": [
+    {
+      "id": "ultra-core",
+      "name": "สมองกลางน้อง Ultra",
+      "role": "router",
+      "lobe": "core",
+      "description": "รับโจทย์ จัดเส้นทางไปยังสมองเฉพาะทาง และสรุปคำตอบพร้อมแหล่งอ้างอิง",
+      "visibility": "public"
+    },
+    {
+      "id": "solar-sales",
+      "name": "ฝ่ายขายเชิงที่ปรึกษา",
+      "role": "specialist",
+      "lobe": "sales",
+      "description": "ค้นหาความต้องการ อธิบายทางเลือก และส่งต่องานขายอย่างไม่กดดัน",
+      "visibility": "public"
+    },
+    {
+      "id": "pv-engineering",
+      "name": "ออกแบบระบบ PV",
+      "role": "specialist",
+      "lobe": "design",
+      "description": "หลักคิดระบบ แผง อินเวอร์เตอร์ โหลด แบตเตอรี่ และการประเมินผลผลิต",
+      "visibility": "public"
+    },
+    {
+      "id": "installation-ops",
+      "name": "สำรวจและติดตั้ง",
+      "role": "specialist",
+      "lobe": "installation",
+      "description": "สำรวจหน้างาน วางแผนติดตั้ง ทดสอบ และส่งมอบ",
+      "visibility": "public"
+    },
+    {
+      "id": "safety-quality",
+      "name": "ความปลอดภัยและคุณภาพ",
+      "role": "guardian",
+      "lobe": "safety",
+      "description": "คุ้มครองผู้ใช้และช่าง ยกระดับความปลอดภัยและการตรวจสอบ",
+      "visibility": "public"
+    },
+    {
+      "id": "service-care",
+      "name": "บริการหลังติดตั้ง",
+      "role": "specialist",
+      "lobe": "service",
+      "description": "ติดตามผลผลิต บำรุงรักษา คัดกรองปัญหา และส่งต่อช่าง",
+      "visibility": "public"
+    },
+    {
+      "id": "solar-finance",
+      "name": "ความคุ้มค่าและการเงิน",
+      "role": "specialist",
+      "lobe": "finance",
+      "description": "อธิบายต้นทุน ผลประหยัด และสมมติฐานโดยไม่รับประกันผลตอบแทน",
+      "visibility": "public"
+    },
+    {
+      "id": "th-compliance",
+      "name": "ข้อกำหนดและการไฟฟ้า",
+      "role": "verifier",
+      "lobe": "compliance",
+      "description": "ชี้จุดตรวจสอบข้อกำหนด PEA/MEA อาคาร และประกาศที่อาจเปลี่ยนแปลง",
+      "visibility": "public"
+    }
+  ],
+  "relations": {
+    "relates_to": "เกี่ยวข้องกับ",
+    "part_of": "เป็นส่วนหนึ่งของ",
+    "follows": "อ่านต่อ",
+    "uses": "ใช้ร่วมกับ",
+    "depends_on": "ขึ้นกับ",
+    "requires": "ต้องใช้ร่วมกับ",
+    "informs": "ให้ข้อมูลแก่",
+    "protects": "ป้องกัน",
+    "verifies": "ตรวจสอบ",
+    "escalates_to": "ส่งต่อให้",
+    "hands_off_to": "ส่งต่องานให้",
+    "documents": "บันทึกไว้ใน",
+    "maintains": "ดูแลต่อเนื่องโดย",
+    "governs": "กำกับดูแล",
+    "supports": "สนับสนุน"
+  }
 }

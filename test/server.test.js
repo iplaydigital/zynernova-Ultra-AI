@@ -76,6 +76,7 @@ test('base path, API base URL, and lead IDs are normalized/validated', () => {
   assert.equal(isValidLeadId(id), true);
   assert.equal(isValidLeadId('ZN-256901-1234'), false);
   assert.throws(() => createApplication({ nodeEnv: 'production', adminPassword: '', appSecret: '' }), /ADMIN_PASSWORD/);
+  assert.throws(() => createApplication({ brainMcpApiKey: 'short-brain-token' }), /BRAIN_MCP_API_KEY/);
   assert.throws(() => createApplication({
     nodeEnv: 'production',
     adminPassword: 'a-production-password-over-16-characters',
@@ -101,7 +102,7 @@ test('Thai-aware retrieval ranks matching knowledge entries and the built-in sol
   assert.deepEqual(rankKnowledge(entries, 'คำที่ไม่มีในคลัง', 2), []);
 
   const brain = JSON.parse(await fs.readFile(path.join(__dirname, '..', 'knowledge', 'knowledge-base.json'), 'utf8'));
-  assert.equal(brain.version, 2);
+  assert.equal(brain.version, 3);
   assert.ok(brain.entries.length >= 15);
   const ids = new Set(brain.entries.map((entry) => entry.id));
   for (const id of [
@@ -272,16 +273,24 @@ test('admin Knowledge Base validation rejects duplicate or malformed entries', a
   const response = await fetch(`${baseUrl}/ai/api/admin/knowledge`, {
     method: 'PUT',
     headers: { 'Content-Type': 'application/json', Cookie: cookie },
-    body: JSON.stringify({ entries: [
-      { id: 'policy', title: 'นโยบาย', category: 'compliance', content: 'ตรวจสอบก่อนยืนยัน', tags: ['ภาษี'], keywords: ['สิทธิประโยชน์', 'อัตรารับซื้อไฟ'], reviewStatus: 'needs-review' }
+    body: JSON.stringify({ relations: { relates_to: 'เชื่อมโยงเพิ่มเติม' }, entries: [
+      {
+        id: 'policy', title: 'นโยบาย', category: 'compliance', content: 'ตรวจสอบก่อนยืนยัน', tags: ['ภาษี'],
+        keywords: ['สิทธิประโยชน์', 'อัตรารับซื้อไฟ'], reviewStatus: 'needs-review', visibility: 'public',
+        connections: [{ target: 'related', relation: 'relates_to' }]
+      },
+      { id: 'related', title: 'หัวข้อที่เชื่อมโยง', content: 'ข้อมูลเสริม', visibility: 'public' }
     ] })
   });
   assert.equal(response.status, 200);
   const saved = await response.json();
-  assert.equal(saved.knowledge.version, 2);
+  assert.equal(saved.knowledge.version, 3);
   assert.equal(saved.knowledge.entries[0].reviewStatus, 'needs-review');
   assert.equal(saved.knowledge.entries[0].category, 'compliance');
   assert.deepEqual(saved.knowledge.entries[0].keywords, ['สิทธิประโยชน์', 'อัตรารับซื้อไฟ']);
+  assert.equal(saved.knowledge.relations.relates_to, 'เชื่อมโยงเพิ่มเติม');
+  const graph = await fetch(`${baseUrl}/ai/api/brain/graph`).then((response) => response.json());
+  assert.equal(graph.edges.find((edge) => edge.source === 'policy').label, 'เชื่อมโยงเพิ่มเติม');
   assert.equal(rankKnowledge(saved.knowledge.entries, 'ต้องตรวจอัตรารับซื้อไฟ', 1)[0].id, 'policy');
 
   const duplicate = await fetch(`${baseUrl}/ai/api/admin/knowledge`, {
@@ -292,6 +301,201 @@ test('admin Knowledge Base validation rejects duplicate or malformed entries', a
     ] })
   });
   assert.equal(duplicate.status, 400);
+
+  const danglingConnection = await fetch(`${baseUrl}/ai/api/admin/knowledge`, {
+    method: 'PUT', headers: { 'Content-Type': 'application/json', Cookie: cookie },
+    body: JSON.stringify({ entries: [
+      { id: 'node-a', title: 'หัวข้อ', content: 'เนื้อหา', connections: [{ target: 'missing-node', relation: 'uses' }] }
+    ] })
+  });
+  assert.equal(danglingConnection.status, 400);
+});
+
+test('public Brain REST endpoints expose a dense graph, Thai search, traversal, and connector catalog', async (t) => {
+  const { baseUrl } = await createTestApp(t);
+  const brains = await fetch(`${baseUrl}/ai/api/brain/brains`).then((response) => response.json());
+  assert.equal(brains.brains.length, 8);
+  assert.ok(brains.brains.some((brain) => brain.id === 'solar-sales'));
+  assert.ok(brains.brains.some((brain) => brain.id === 'pv-engineering'));
+
+  const stats = await fetch(`${baseUrl}/ai/api/brain/stats`).then((response) => response.json());
+  assert.equal(stats.brainCount, 8);
+  assert.equal(stats.noteCount, 19);
+  assert.equal(stats.connectionCount, 126);
+  assert.equal(stats.isolatedNodeCount, 0);
+
+  const graph = await fetch(`${baseUrl}/ai/api/brain/graph?brainId=pv-engineering`).then((response) => response.json());
+  assert.equal(graph.nodes.length, 5);
+  assert.ok(graph.edges.length >= 10);
+  assert.ok(graph.edges.every((edge) => edge.source && edge.target && edge.relation));
+
+  const search = await fetch(`${baseUrl}/ai/api/brain/search?q=${encodeURIComponent('ไฟดับ แบตเตอรี่')}&limit=10`).then((response) => response.json());
+  assert.equal(search.results[0].id, 'battery-backup-load-sizing');
+  assert.ok(search.results.some((result) => result.match === 'connected'));
+  assert.ok(search.results.every((result) => result.source));
+
+  const traverse = await fetch(`${baseUrl}/ai/api/brain/traverse?id=roof-shading-site-survey&depth=2`).then((response) => response.json());
+  assert.equal(traverse.found, true);
+  assert.ok(traverse.steps.some((step) => step.brainId === 'safety-quality'));
+
+  const connectors = await fetch(`${baseUrl}/ai/api/brain/connectors`).then((response) => response.json());
+  assert.ok(connectors.connectors.some((connector) => connector.id === 'brain-mcp' && connector.path === '/ai/mcp'));
+  assert.ok(connectors.connectors.some((connector) => connector.id === 'brain-events'));
+});
+
+test('MCP endpoint supports initialization, tools, resources, and read-only calls', async (t) => {
+  const { baseUrl } = await createTestApp(t);
+  const call = async (method, params = {}, path = '/ai/mcp') => fetch(`${baseUrl}${path}`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ jsonrpc: '2.0', id: `${method}-1`, method, params })
+  });
+
+  const initialize = await call('initialize').then((response) => response.json());
+  assert.equal(initialize.result.protocolVersion, '2025-03-26');
+  assert.equal(initialize.result.serverInfo.name, 'zynernova-ultra-brain');
+
+  const tools = await call('tools/list', {}, '/ai/api/mcp').then((response) => response.json());
+  const toolNames = tools.result.tools.map((tool) => tool.name);
+  assert.ok(toolNames.includes('search_brain'));
+  assert.ok(toolNames.includes('traverse_brain'));
+  assert.ok(toolNames.includes('get_brain_graph'));
+  assert.ok(toolNames.includes('list_connectors'));
+
+  const answer = await call('tools/call', {
+    name: 'search_brain', arguments: { query: 'หลังคารั่วและเงาบัง', limit: 5 }
+  }).then((response) => response.json());
+  const results = JSON.parse(answer.result.content[0].text).results;
+  assert.equal(results[0].id, 'roof-shading-site-survey');
+
+  const resources = await call('resources/list').then((response) => response.json());
+  assert.ok(resources.result.resources.some((resource) => resource.name === 'Ultra brain graph stats'));
+  const resourceRead = await call('resources/read', { uri: '/ai/api/brain/brains' }).then((response) => response.json());
+  assert.equal(JSON.parse(resourceRead.result.contents[0].text).brains.length, 8);
+  const unknownResource = await call('resources/read', { uri: 'https://unrelated.example/brains' }).then((response) => response.json());
+  assert.equal(unknownResource.error.code, -32602);
+});
+
+test('AI chat and attachment analysis retrieve only public Brain notes', async (t) => {
+  const requests = [];
+  const { baseUrl } = await createTestApp(t, {
+    aiApiKey: 'unit-test-ai-provider-key',
+    fetch: async (url, options) => {
+      requests.push(JSON.parse(options.body));
+      return new Response(JSON.stringify({ choices: [{ message: { content: 'OK' } }] }), {
+        status: 200, headers: { 'Content-Type': 'application/json' }
+      });
+    }
+  });
+  const { cookie } = await login(baseUrl);
+  const headers = { 'Content-Type': 'application/json', Cookie: cookie };
+  const { knowledge } = await fetch(`${baseUrl}/ai/api/admin/knowledge`, { headers }).then((response) => response.json());
+  knowledge.entries = [
+    {
+      id: 'public-ai-note', brainId: 'ultra-core', title: 'Public guidance configuration อ่านบิลค่าไฟ หน่วยไฟ โซลาร์เซลล์',
+      summary: 'PUBLIC_GUIDANCE_TOKEN: check the site meter before sizing.',
+      content: 'PUBLIC_GUIDANCE_TOKEN: check the site meter before sizing.', visibility: 'public', reviewStatus: 'approved'
+    },
+    {
+      id: 'internal-ai-note', brainId: 'safety-quality', title: 'Private configuration',
+      content: 'INTERNAL_SECRET_TOKEN: never expose this material.', visibility: 'internal', reviewStatus: 'approved'
+    }
+  ];
+  assert.equal((await fetch(`${baseUrl}/ai/api/admin/knowledge`, { method: 'PUT', headers, body: JSON.stringify(knowledge) })).status, 200);
+
+  const chat = await fetch(`${baseUrl}/ai/api/chat`, {
+    method: 'POST', headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ consent: true, message: 'Please check the guidance and configuration.' })
+  });
+  assert.equal(chat.status, 200);
+  assert.match(JSON.stringify(requests[0]), /PUBLIC_GUIDANCE_TOKEN/);
+  assert.doesNotMatch(JSON.stringify(requests[0]), /INTERNAL_SECRET_TOKEN/);
+
+  const pngBase64 = 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+/mioAAAAASUVORK5CYII=';
+  const upload = await fetch(`${baseUrl}/ai/api/attachments`, {
+    method: 'POST', headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ consent: true, name: 'invoice.png', mimeType: 'image/png', dataUrl: `data:image/png;base64,${pngBase64}` })
+  });
+  assert.equal(upload.status, 201);
+  assert.match(JSON.stringify(requests[1]), /PUBLIC_GUIDANCE_TOKEN/);
+  assert.doesNotMatch(JSON.stringify(requests[1]), /INTERNAL_SECRET_TOKEN/);
+});
+
+test('optional Brain bearer token separates public and internal knowledge in REST and MCP', async (t) => {
+  const brainMcpApiKey = 'brain-api-test-token-long-enough-to-be-secure';
+  const { baseUrl } = await createTestApp(t, { brainMcpApiKey });
+  const { cookie } = await login(baseUrl);
+  const headers = { 'Content-Type': 'application/json', Cookie: cookie };
+  const existing = await fetch(`${baseUrl}/ai/api/admin/knowledge`, { headers }).then((response) => response.json());
+  existing.knowledge.brains.find((brain) => brain.id === 'safety-quality').visibility = 'internal';
+  existing.knowledge.entries = [
+    {
+      id: 'public-note', brainId: 'ultra-core', title: 'ข้อมูลสาธารณะ', summary: 'public brain note', content: 'ข้อมูลสาธารณะสำหรับเชื่อมระบบ',
+      visibility: 'public', reviewStatus: 'approved', connections: [
+        { target: 'private-note', relation: 'relates_to' },
+        { target: 'internal-entry', relation: 'relates_to' }
+      ]
+    },
+    {
+      id: 'private-note', brainId: 'safety-quality', title: 'ข้อมูลจากสมองภายใน', summary: 'internal brain note', content: 'ข้อความภายในที่ปกปิด',
+      visibility: 'public', reviewStatus: 'approved', connections: []
+    },
+    {
+      id: 'internal-entry', brainId: 'ultra-core', title: 'ข้อมูลภายใน', summary: 'internal entry', content: 'ข้อมูลที่ปกปิดตามระดับ entry',
+      visibility: 'internal', reviewStatus: 'needs-review', connections: []
+    }
+  ];
+  const saved = await fetch(`${baseUrl}/ai/api/admin/knowledge`, { method: 'PUT', headers, body: JSON.stringify(existing.knowledge) });
+  assert.equal(saved.status, 200);
+
+  const publicGraph = await fetch(`${baseUrl}/ai/api/brain/graph`).then((response) => response.json());
+  assert.deepEqual(publicGraph.nodes.map((node) => node.id), ['public-note']);
+  assert.deepEqual(publicGraph.edges, []);
+  const publicBrains = await fetch(`${baseUrl}/ai/api/brain/brains`).then((response) => response.json());
+  assert.ok(!publicBrains.brains.some((brain) => brain.id === 'safety-quality'));
+  assert.equal((await fetch(`${baseUrl}/ai/api/brain/graph`, { headers: { Authorization: 'Bearer wrong-token' } })).status, 401);
+
+  const privateHeaders = { Authorization: `Bearer ${brainMcpApiKey}` };
+  const privateGraph = await fetch(`${baseUrl}/ai/api/brain/graph`, { headers: privateHeaders }).then((response) => response.json());
+  assert.equal(privateGraph.nodes.length, 3);
+  assert.equal(privateGraph.edges.length, 2);
+  const privateSearch = await fetch(`${baseUrl}/ai/api/brain/search?q=ข้อความภายใน`, { headers: privateHeaders }).then((response) => response.json());
+  assert.ok(privateSearch.results.some((result) => result.id === 'private-note'));
+
+  const mcp = await fetch(`${baseUrl}/ai/mcp`, {
+    method: 'POST', headers: { ...privateHeaders, 'Content-Type': 'application/json' },
+    body: JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'tools/call', params: { name: 'read_brain_note', arguments: { id: 'private-note' } } })
+  }).then((response) => response.json());
+  assert.match(mcp.result.content[0].text, /ข้อความภายในที่ปกปิด/);
+});
+
+test('Brain SSE sends public stats and broadcasts Knowledge Base updates', async (t) => {
+  const { baseUrl } = await createTestApp(t);
+  const controller = new AbortController();
+  const stream = await fetch(`${baseUrl}/ai/api/brain/events`, { signal: controller.signal });
+  assert.equal(stream.status, 200);
+  assert.match(stream.headers.get('content-type'), /text\/event-stream/);
+  const reader = stream.body.getReader();
+  const decoder = new TextDecoder();
+  try {
+    const ready = decoder.decode((await reader.read()).value);
+    assert.match(ready, /event: brain.ready/);
+    assert.match(ready, /"connectionCount":126/);
+
+    const { cookie } = await login(baseUrl);
+    const kbResponse = await fetch(`${baseUrl}/ai/api/admin/knowledge`, { headers: { Cookie: cookie } });
+    const { knowledge } = await kbResponse.json();
+    const saved = await fetch(`${baseUrl}/ai/api/admin/knowledge`, {
+      method: 'PUT', headers: { 'Content-Type': 'application/json', Cookie: cookie }, body: JSON.stringify(knowledge)
+    });
+    assert.equal(saved.status, 200);
+    const update = decoder.decode((await reader.read()).value);
+    assert.match(update, /event: brain.updated/);
+    assert.match(update, /"noteCount":19/);
+  } finally {
+    await reader.cancel().catch(() => {});
+    controller.abort();
+  }
 });
 
 test('admin can manage encrypted Providers, activate and test one, and apply enabled Skills to chat', async (t) => {

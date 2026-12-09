@@ -42,6 +42,20 @@ API key ที่บันทึกผ่าน Admin จะถูกเข้�
 
 อย่าใส่ API key ใน `index.html`, `app.js`, GitHub Actions logs หรือ frontend configuration
 
+## จุดเชื่อมต่อสมอง Ultra
+
+ทุก endpoint อยู่ใต้ `BASE_PATH` (ค่าเริ่มต้น `/ai`):
+
+- `GET /ai/api/brain/brains` และ `/stats` — รายชื่อสมองเฉพาะทางและสถิติกราฟ
+- `GET /ai/api/brain/search?q=...&brainId=...` — ค้นหาแบบไทย/อังกฤษและขยายไปยัง node ที่เชื่อมกัน
+- `GET /ai/api/brain/graph?brainId=...&limit=...` และ `/traverse?id=...&depth=...` — ส่งออกกราฟหรือเดินความสัมพันธ์ (depth สูงสุด 4)
+- `GET /ai/api/brain/connectors` — แผนที่จุดเชื่อมต่อ REST, MCP, SSE และแชต
+- `POST /ai/mcp` (หรือ `/ai/api/mcp`) — MCP JSON-RPC รองรับ `initialize`, `tools/list`, `tools/call`, `resources/list/read`; tools สำหรับค้นหา อ่านโน้ต เดินกราฟ และดูสมอง/connector
+- `GET /ai/api/brain/events` — Server-Sent Events แจ้งเมื่อ Knowledge Base เปลี่ยน (ส่งเฉพาะสถิติสาธารณะ)
+- `POST /ai/api/chat` — จุดต่อบทสนทนาเดิมที่ยังบังคับ `consent=true`
+
+REST/MCP เป็น read-only สำหรับคลังความรู้; เฉพาะ entry ที่กำหนด `visibility: "public"` เท่านั้นที่เปิดอ่านได้โดยไม่ยืนยันตัวตน ส่วน Admin session อ่าน entry ภายในได้ หากต้องเชื่อม trusted service ให้ตั้ง `BRAIN_MCP_API_KEY` เป็น secret สุ่มยาวอย่างน้อย 32 ตัวอักษรและส่ง `Authorization: Bearer <token>`; ห้ามใส่ token ใน URL หรือ frontend. อย่าเปิดเผย token กับ connector ที่ไม่เชื่อถือ
+
 ## ฟีเจอร์และขอบเขตปัจจุบัน
 
 - เว็บประเมินพร้อมรายงาน On-grid/Hybrid และตัวอย่างข้อมูล ใช้งานบน subpath `/ai/` ด้วยไฟล์ static ที่อ้างอิงแบบ relative
@@ -50,8 +64,9 @@ API key ที่บันทึกผ่าน Admin จะถูกเข้�
 - ไฟล์ภาพ JPEG/PNG/WebP วิเคราะห์บิลด้วย vision ได้เมื่อ Model รองรับ; ไฟล์เสียงส่งไปถอดเสียงเมื่อ provider รองรับ; ไฟล์ข้อความสรุปได้; PDF เก็บไว้ให้ผู้ดูแลดาวน์โหลด แต่ **ยังไม่มี OCR/การอ่าน PDF อัตโนมัติ**
 - Lead, ประวัติข้อความ และ metadata ไฟล์แนบเก็บเป็น JSON ใน `DATA_DIR` (ค่าเริ่มต้น `./data`); ไฟล์แนบอยู่ในโฟลเดอร์ private `data/uploads/` และดาวน์โหลดได้เฉพาะผู้ดูแล
 - หลังบ้านใช้รหัสผ่าน `ADMIN_PASSWORD`, session cookie แบบ HttpOnly/SameSite=Strict และจัดการ AI Providers/Models, System Prompt, Skills, Lead, ไฟล์แนบ และ Knowledge Base
-- สมองความรู้โซลาร์เริ่มต้นอยู่ใน `knowledge/knowledge-base.json` ครอบคลุมการขายเชิงที่ปรึกษา หน่วยไฟ On-grid/Hybrid/Off-grid การประเมินขนาด/แบตเตอรี่ สำรวจหลังคาและเงา อุปกรณ์ ขั้นตอนติดตั้ง ความปลอดภัย commissioning บำรุงรักษา troubleshooting ความคุ้มค่า และการตรวจข้อกำหนด PEA/MEA
-- RAG ใช้ Thai-aware keyword/phrase ranking จากหัวข้อ, tags และ keywords ใน `knowledge/knowledge-base.json` ไม่ใช่ vector database/embeddings; เนื้อหาที่ `needs-review` ต้องให้ผู้เชี่ยวชาญตรวจสอบก่อนนำไปตอบลูกค้าจริง และข้อกำหนด/อัตราปัจจุบันต้องตรวจจากหน่วยงานหรือผู้ผลิตโดยตรง
+- สมอง Multi-Brain ของ Ultra แบ่งเป็น 8 สมองเฉพาะทาง (สมองกลาง, ฝ่ายขาย, วิศวกรรม PV, สำรวจ/ติดตั้ง, ความปลอดภัย, บริการหลังติดตั้ง, การเงิน และข้อกำหนดไทย) พร้อมโน้ต 19 หัวข้อและ 126 จุดเชื่อมโยงที่จัดทำเฉพาะสำหรับโครงการ
+- Brain retrieval ใช้ Thai-aware hybrid ranking (BM25 + aliases/tags/keywords) แล้วขยายผลผ่านกราฟความรู้; เนื้อหาที่ `needs-review` ต้องให้ผู้เชี่ยวชาญตรวจสอบ และข้อกำหนด/อัตราปัจจุบันต้องตรวจจากหน่วยงานหรือผู้ผลิตโดยตรง
+- ได้รับแรงบันดาลใจด้านสถาปัตยกรรม Multi-Brain/Graph/MCP จาก [ProAke/multi-brain](https://github.com/ProAke/multi-brain) และแนวทาง Brain Core ที่อ้างถึง BC Ai Account (ลุงจืด) ใน repository ต้นแบบ; โค้ด/คลังเนื้อหาความรู้ของ Ultra เขียนและเรียบเรียงแยก ไม่ได้ mirror โน้ตส่วนบุคคลจากต้นแบบ
 
 ## Deploy ที่ `/ai/`
 

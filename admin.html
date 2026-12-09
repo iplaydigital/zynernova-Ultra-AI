@@ -52,6 +52,7 @@
           <button type="button" class="nav-item" data-panel="providersPanel">AI Providers</button>
           <button type="button" class="nav-item" data-panel="skillsPanel">จัดการ Skills</button>
           <button type="button" class="nav-item" data-panel="settingsPanel">ตั้งค่า AI</button>
+          <button type="button" class="nav-item" data-panel="brainPanel">สมอง & Connectors</button>
           <button type="button" class="nav-item" data-panel="knowledgePanel">คลังความรู้ RAG</button>
         </nav>
 
@@ -142,9 +143,42 @@
           <aside class="notice"><b>ความปลอดภัย</b><p>กำหนด ADMIN_PASSWORD และ APP_SECRET เป็น Environment variables ที่แข็งแรง ห้ามเก็บไฟล์ <code>data/</code> หรือไฟล์ .env ใน GitHub ค่าจาก Environment จะมีลำดับความสำคัญสูงกว่าค่าที่ตั้งจากหน้านี้</p></aside>
         </section>
 
+        <section class="panel" id="brainPanel" aria-labelledby="brainHeading" hidden>
+          <div class="panel-heading">
+            <div><h2 id="brainHeading">สมอง Multi-Brain ของน้อง Ultra</h2><p class="muted">สมองกลางประสานสมองเฉพาะทาง 8 ด้าน เชื่อมข้ามหัวข้อด้วยกราฟความรู้และความสัมพันธ์ที่ตรวจสอบได้</p></div>
+            <button class="button button-subtle" id="refreshBrain" type="button">รีเฟรชสมอง</button>
+          </div>
+          <div class="brain-stats" id="brainStats" aria-live="polite"></div>
+          <div class="brain-map-wrap">
+            <div class="section-kicker"><b>แผนที่จุดเชื่อมต่อระหว่างสมอง</b><small>เส้นหนาแสดงหัวข้อที่เชื่อมถึงกันหลายจุด · เลือกสมองจากรายการด้านล่างเพื่อกรอง</small></div>
+            <svg class="brain-map" id="brainMap" viewBox="0 0 860 520" role="img" aria-label="กราฟเชื่อมโยงสมองเฉพาะทาง"></svg>
+          </div>
+          <div class="brain-cards" id="brainCards" aria-live="polite"></div>
+          <div class="brain-connectors-section">
+            <div class="section-kicker"><b>จุดเชื่อมต่อสำหรับระบบภายนอก</b><small>เนื้อหาสาธารณะอ่านได้; ตั้ง BRAIN_MCP_API_KEY เพื่อให้บริการอ่านเนื้อหาภายในผ่าน token</small></div>
+            <div class="brain-connectors" id="brainConnectors" aria-live="polite"></div>
+            <div class="brain-mcp-address"><code id="brainMcpAddress"></code><button class="button button-subtle" id="copyBrainMcp" type="button">คัดลอก MCP URL</button></div>
+          </div>
+          <form class="brain-search-form" id="brainSearchForm">
+            <div class="section-kicker"><b>ค้นหาและเดินกราฟความรู้</b><small>ผลค้นหาขยายไปยังโน้ตที่เชื่อมโยง และแสดงเส้นทางที่ทำให้พบหัวข้อนั้น</small></div>
+            <div class="brain-search-controls">
+              <label>คำถามหรือหัวข้อ
+                <input id="brainSearchQuery" type="search" maxlength="1000" placeholder="เช่น ไฟดับต้องมีแบตเตอรี่แบบไหน? หลังคารั่วต้องสำรวจอะไร?" />
+              </label>
+              <label>สมองเฉพาะทาง
+                <select id="brainSearchScope"><option value="">ทุกสมอง</option></select>
+              </label>
+              <button class="button button-primary" type="submit">ค้นในสมอง</button>
+            </div>
+          </form>
+          <div class="brain-results" id="brainSearchResults" aria-live="polite"></div>
+          <div class="notice"><b>แนวทางการใช้ความรู้</b><p>ผลลัพธ์เป็นแนวทางทั่วไป ไม่ใช่แบบวิศวกรรมหรือใบเสนอราคา ข้อมูลด้านมาตรฐาน ราคา และกฎการไฟฟ้าที่มีสถานะ <code>needs-review</code> ต้องยืนยันกับผู้เชี่ยวชาญ/หน่วยงานปัจจุบันก่อนใช้งานจริง · โครงสร้างได้รับแรงบันดาลใจจาก <a href="https://github.com/ProAke/multi-brain" target="_blank" rel="noopener noreferrer">ProAke/multi-brain</a>; เนื้อหาและการเชื่อมโยงในคลังนี้จัดทำขึ้นสำหรับ Ultra</p></div>
+        </section>
+
         <section class="panel" id="knowledgePanel" aria-labelledby="knowledgeHeading" hidden>
-          <div class="panel-heading"><div><h2 id="knowledgeHeading">คลังความรู้ RAG</h2><p class="muted">ระบบค้นคืนแบบ keyword ranking เป็นจุดเริ่มต้น และแนบเนื้อหาที่ตรงกับคำถามไปยัง Model</p></div></div>
+          <div class="panel-heading"><div><h2 id="knowledgeHeading">คลังความรู้ RAG</h2><p class="muted">ระบบค้นคืนแบบ hybrid Thai-aware BM25 + tags/aliases + graph expansion และแนบเนื้อหาที่ตรงกับคำถามไปยัง Model</p></div></div>
           <div class="notice warning"><b>ตรวจสอบก่อนใช้งานจริง</b><p>เนื้อหาที่มี reviewStatus เป็น <code>needs-review</code> ต้องให้ทีมผลิตภัณฑ์/กฎหมายยืนยัน โดยเฉพาะตัวเลขราคา ภาษี และมาตรการสนับสนุน</p></div>
+          <div class="notice"><b>รูปแบบสมองและจุดเชื่อมต่อ</b><p>แต่ละ entry มี <code>brainId</code>, <code>aliases</code>, <code>visibility</code> และ <code>connections: [{"target":"node-id","relation":"uses"}]</code> เพื่อเชื่อมความรู้ข้ามสมอง · ค่า visibility ใหม่เริ่มเป็น <code>internal</code> เพื่อไม่เปิดเผยโดยไม่ตั้งใจ</p></div>
           <label for="knowledgeEditor">Knowledge Base JSON</label>
           <textarea class="knowledge-editor" id="knowledgeEditor" spellcheck="false" rows="22"></textarea>
           <div class="form-actions"><button class="button button-primary" id="saveKnowledge" type="button">บันทึกคลังความรู้</button><span class="form-message" id="knowledgeMessage" role="status"></span></div>
