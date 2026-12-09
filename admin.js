@@ -13,6 +13,7 @@
   let providerPresets = [];
   let providerSettings = {};
   let skills = [];
+  let brainDashboard = { brains: [], graph: { nodes: [], edges: [] }, connectors: [], stats: {} };
   let lastPresetBaseUrl = '';
   let toastTimer;
 
@@ -54,7 +55,7 @@
     loginView.hidden = true;
     dashboard.hidden = false;
     $('#logoutButton').hidden = false;
-    await Promise.all([loadLeads(), loadProviders(), loadSkills(), loadSettings(), loadKnowledge(), loadHealth()]);
+    await Promise.all([loadLeads(), loadProviders(), loadSkills(), loadSettings(), loadKnowledge(), loadBrainDashboard(), loadHealth()]);
   }
 
   async function checkSession() {
@@ -538,6 +539,273 @@
     }));
   }
 
+  function addBrainStat(label, value, icon) {
+    const card = document.createElement('article');
+    card.className = 'brain-stat-card';
+    const mark = document.createElement('span');
+    mark.className = 'brain-stat-mark';
+    mark.textContent = icon;
+    const number = document.createElement('b');
+    number.textContent = new Intl.NumberFormat('th-TH').format(Number(value) || 0);
+    const caption = document.createElement('small');
+    caption.textContent = label;
+    card.append(mark, number, caption);
+    return card;
+  }
+
+  function renderBrainStats() {
+    const stats = $('#brainStats');
+    stats.replaceChildren(
+      addBrainStat('สมองเฉพาะทาง', brainDashboard.stats.brainCount, '◈'),
+      addBrainStat('โน้ตความรู้', brainDashboard.stats.noteCount, '⌘'),
+      addBrainStat('จุดเชื่อมโยง', brainDashboard.stats.connectionCount, '↔'),
+      addBrainStat('โน้ตโดดเดี่ยว', brainDashboard.stats.isolatedNodeCount, '◎')
+    );
+  }
+
+  function renderBrainMap() {
+    const svg = $('#brainMap');
+    const brains = brainDashboard.brains;
+    svg.replaceChildren();
+    if (!brains.length) return;
+    const center = { x: 430, y: 252 };
+    const radius = 185;
+    const positions = new Map();
+    const coreIndex = brains.findIndex((brain) => brain.id === 'ultra-core');
+    const ordered = coreIndex >= 0
+      ? [brains[coreIndex], ...brains.filter((brain) => brain.id !== 'ultra-core')]
+      : brains;
+    ordered.forEach((brain, index) => {
+      if (index === 0 && brain.id === 'ultra-core') positions.set(brain.id, center);
+      else {
+        const ringIndex = brain.id === 'ultra-core' ? index : index - (coreIndex >= 0 ? 1 : 0);
+        const ringCount = Math.max(ordered.length - (coreIndex >= 0 ? 1 : 0), 1);
+        const angle = -Math.PI / 2 + (ringIndex * 2 * Math.PI / ringCount);
+        positions.set(brain.id, { x: center.x + Math.cos(angle) * radius, y: center.y + Math.sin(angle) * radius });
+      }
+    });
+    const names = new Map(brains.map((brain) => [brain.id, brain.name]));
+    const edgeCounts = new Map();
+    brainDashboard.graph.edges.forEach((edge) => {
+      const source = brainDashboard.graph.nodes.find((node) => node.id === edge.source)?.brainId;
+      const target = brainDashboard.graph.nodes.find((node) => node.id === edge.target)?.brainId;
+      if (!source || !target || source === target) return;
+      const [first, second] = [source, target].sort();
+      const key = `${first}:${second}`;
+      edgeCounts.set(key, (edgeCounts.get(key) || 0) + 1);
+    });
+    edgeCounts.forEach((count, key) => {
+      const [first, second] = key.split(':');
+      const a = positions.get(first);
+      const b = positions.get(second);
+      if (!a || !b) return;
+      const line = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+      line.setAttribute('x1', String(a.x));
+      line.setAttribute('y1', String(a.y));
+      line.setAttribute('x2', String(b.x));
+      line.setAttribute('y2', String(b.y));
+      line.setAttribute('stroke-width', String(Math.min(7, 1 + Math.log2(count + 1))));
+      line.setAttribute('class', 'brain-map-edge');
+      const title = document.createElementNS('http://www.w3.org/2000/svg', 'title');
+      title.textContent = `${names.get(first)} ↔ ${names.get(second)} · ${count} จุดเชื่อม`;
+      line.appendChild(title);
+      svg.appendChild(line);
+    });
+
+    const palette = ['#2339ba', '#7c3aed', '#007f74', '#be5a15', '#b93864', '#526b16', '#a33b30', '#2265a1'];
+    ordered.forEach((brain, index) => {
+      const position = positions.get(brain.id);
+      const group = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+      group.setAttribute('class', `brain-map-node${brain.id === 'ultra-core' ? ' core' : ''}`);
+      group.setAttribute('tabindex', '0');
+      group.setAttribute('role', 'button');
+      group.setAttribute('aria-label', `${brain.name}, ${brain.noteCount} โน้ต`);
+      group.addEventListener('click', () => selectBrain(brain.id));
+      group.addEventListener('keydown', (event) => {
+        if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); selectBrain(brain.id); }
+      });
+      const circle = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+      circle.setAttribute('cx', String(position.x));
+      circle.setAttribute('cy', String(position.y));
+      circle.setAttribute('r', brain.id === 'ultra-core' ? '37' : '31');
+      circle.setAttribute('fill', palette[index % palette.length]);
+      const nodeTitle = document.createElementNS('http://www.w3.org/2000/svg', 'title');
+      nodeTitle.textContent = `${brain.name} · ${brain.noteCount} โน้ต · เชื่อมกับ ${brain.connectedBrains.length} สมอง`;
+      circle.appendChild(nodeTitle);
+      const label = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+      label.setAttribute('x', String(position.x));
+      label.setAttribute('y', String(position.y + (brain.id === 'ultra-core' ? 54 : 47)));
+      label.setAttribute('text-anchor', 'middle');
+      label.textContent = brain.name.replace('สมองกลาง', '').replace('สมอง', '').slice(0, 18);
+      const noteCount = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+      noteCount.setAttribute('x', String(position.x));
+      noteCount.setAttribute('y', String(position.y + 4));
+      noteCount.setAttribute('text-anchor', 'middle');
+      noteCount.setAttribute('class', 'brain-map-count');
+      noteCount.textContent = String(brain.noteCount);
+      group.append(circle, noteCount, label);
+      svg.appendChild(group);
+    });
+  }
+
+  function renderBrainCards() {
+    const container = $('#brainCards');
+    const scope = $('#brainSearchScope');
+    const selected = scope.value;
+    scope.replaceChildren();
+    const allOption = document.createElement('option');
+    allOption.value = '';
+    allOption.textContent = 'ทุกสมอง';
+    scope.appendChild(allOption);
+    brainDashboard.brains.forEach((brain) => {
+      const option = document.createElement('option');
+      option.value = brain.id;
+      option.textContent = brain.name;
+      scope.appendChild(option);
+    });
+    scope.value = brainDashboard.brains.some((brain) => brain.id === selected) ? selected : '';
+    container.replaceChildren();
+    brainDashboard.brains.forEach((brain) => {
+      const card = document.createElement('button');
+      card.type = 'button';
+      card.className = `brain-card${scope.value === brain.id ? ' selected' : ''}`;
+      card.addEventListener('click', () => selectBrain(scope.value === brain.id ? '' : brain.id));
+      const name = document.createElement('strong');
+      name.textContent = brain.name;
+      const meta = document.createElement('small');
+      meta.textContent = `${brain.noteCount} โน้ต · เชื่อม ${brain.connectedBrains.length} สมอง`;
+      const description = document.createElement('span');
+      description.textContent = brain.description;
+      const links = document.createElement('small');
+      links.className = 'brain-card-links';
+      links.textContent = brain.connectedBrains.map((id) => brainDashboard.brains.find((item) => item.id === id)?.name.replace('สมองกลาง', '').replace('สมอง', '') || id).join(' · ') || 'ยังไม่มีสมองที่เชื่อม';
+      card.append(name, meta, description, links);
+      container.appendChild(card);
+    });
+  }
+
+  function renderBrainConnectors() {
+    const list = $('#brainConnectors');
+    list.replaceChildren();
+    brainDashboard.connectors.forEach((connector) => {
+      const card = document.createElement('article');
+      card.className = 'brain-connector-card';
+      const header = document.createElement('div');
+      const name = document.createElement('strong');
+      name.textContent = connector.name;
+      const method = document.createElement('span');
+      method.className = 'connector-method';
+      method.textContent = connector.method;
+      header.append(name, method);
+      const path = document.createElement('code');
+      path.textContent = connector.path;
+      const purpose = document.createElement('p');
+      purpose.textContent = connector.purpose;
+      const access = document.createElement('small');
+      access.textContent = `การเข้าถึง: ${connector.access}`;
+      card.append(header, path, purpose, access);
+      list.appendChild(card);
+    });
+    const mcpPath = brainDashboard.connectors.find((connector) => connector.id === 'brain-mcp')?.path || '/mcp';
+    $('#brainMcpAddress').textContent = new URL(mcpPath, window.location.origin).href;
+  }
+
+  function renderBrainSearchResults(results, label = '') {
+    const container = $('#brainSearchResults');
+    container.replaceChildren();
+    const summary = document.createElement('p');
+    summary.className = 'brain-result-summary';
+    summary.textContent = label || `พบ ${results.length} หัวข้อความรู้`;
+    container.appendChild(summary);
+    if (!results.length) {
+      const empty = document.createElement('div');
+      empty.className = 'empty-state provider-empty';
+      empty.textContent = 'ไม่พบหัวข้อที่ตรงกัน ลองใช้คำค้นอื่นหรือเลือกทุกสมอง';
+      container.appendChild(empty);
+      return;
+    }
+    results.forEach((result) => {
+      const card = document.createElement('article');
+      card.className = 'brain-result-card';
+      const heading = document.createElement('div');
+      const title = document.createElement('h3');
+      title.textContent = result.title;
+      const brain = brainDashboard.brains.find((item) => item.id === result.brainId);
+      const meta = document.createElement('small');
+      meta.textContent = `${brain?.name || result.brainId} · ${result.category || 'general'} · ${result.reviewStatus || ''}`;
+      heading.append(title, meta);
+      const summaryText = document.createElement('p');
+      summaryText.textContent = result.summary || '';
+      const relationship = document.createElement('p');
+      relationship.className = 'brain-result-relationship';
+      if (result.via?.length) {
+        const via = result.via.map((path) => {
+          const source = brainDashboard.graph.nodes.find((node) => node.id === path.id)?.title || path.id;
+          return `เชื่อมจาก “${source}” · ${path.relationLabel || path.relation}`;
+        });
+        relationship.textContent = via.join(' | ');
+      } else {
+        relationship.textContent = `${result.connections?.length ?? result.connectionsCount ?? 0} จุดเชื่อมจากหัวข้อนี้`;
+      }
+      const action = document.createElement('button');
+      action.type = 'button';
+      action.className = 'button button-subtle';
+      action.textContent = 'เดินดูเส้นเชื่อม';
+      action.addEventListener('click', async () => {
+        try {
+          const traverse = await api(`brain/traverse?id=${encodeURIComponent(result.id)}&depth=2&limit=10`);
+          relationship.textContent = traverse.steps.length
+            ? traverse.steps.map((step) => `${'·'.repeat(step.depth)} ${step.relationLabel} → ${step.title} (${step.brainId})`).join(' | ')
+            : 'หัวข้อนี้ยังไม่มีเส้นเชื่อมในกราฟ';
+        } catch (error) { relationship.textContent = error.message; }
+      });
+      card.append(heading, summaryText, relationship, action);
+      container.appendChild(card);
+    });
+  }
+
+  async function runBrainSearch() {
+    const query = $('#brainSearchQuery').value.trim();
+    const brainId = $('#brainSearchScope').value;
+    const suffix = brainId ? `&brainId=${encodeURIComponent(brainId)}` : '';
+    try {
+      if (query) {
+        const response = await api(`brain/search?q=${encodeURIComponent(query)}&limit=12${suffix}`);
+        renderBrainSearchResults(response.results, `“${query}” · ${response.results.length} หัวข้อ (รวมจุดเชื่อม)`);
+      } else {
+        const response = await api(`brain/graph?limit=250${brainId ? `&brainId=${encodeURIComponent(brainId)}` : ''}`);
+        renderBrainSearchResults(response.nodes, `${response.nodes.length} หัวข้อ · ${response.edges.length} เส้นเชื่อม`);
+      }
+    } catch (error) { renderBrainSearchResults([], error.message); }
+  }
+
+  function selectBrain(brainId) {
+    $('#brainSearchScope').value = brainId;
+    renderBrainCards();
+    runBrainSearch();
+  }
+
+  async function loadBrainDashboard() {
+    try {
+      const [brainResponse, stats, graph, connectors] = await Promise.all([
+        api('brain/brains'), api('brain/stats'), api('brain/graph?limit=250'), api('brain/connectors')
+      ]);
+      brainDashboard = {
+        brains: Array.isArray(brainResponse.brains) ? brainResponse.brains : [],
+        stats,
+        graph,
+        connectors: Array.isArray(connectors.connectors) ? connectors.connectors : []
+      };
+      renderBrainStats();
+      renderBrainMap();
+      renderBrainCards();
+      renderBrainConnectors();
+      await runBrainSearch();
+    } catch (error) {
+      renderBrainSearchResults([], error.message);
+    }
+  }
+
   async function loadKnowledge() {
     try {
       const response = await api('admin/knowledge');
@@ -584,6 +852,24 @@
   });
   $('#refreshLeads').addEventListener('click', loadLeads);
   $('#leadSearch').addEventListener('input', renderLeadList);
+  $('#refreshBrain').addEventListener('click', loadBrainDashboard);
+  $('#brainSearchForm').addEventListener('submit', (event) => {
+    event.preventDefault();
+    runBrainSearch();
+  });
+  $('#brainSearchScope').addEventListener('change', () => {
+    renderBrainCards();
+    runBrainSearch();
+  });
+  $('#copyBrainMcp').addEventListener('click', async () => {
+    const address = $('#brainMcpAddress').textContent;
+    try {
+      await navigator.clipboard.writeText(address);
+      showToast('คัดลอก MCP URL แล้ว');
+    } catch (_) {
+      window.prompt('คัดลอก MCP URL', address);
+    }
+  });
 
   $('#addProvider').addEventListener('click', openNewProviderForm);
   $('#cancelProvider').addEventListener('click', resetProviderForm);
@@ -666,7 +952,7 @@
       const knowledge = JSON.parse($('#knowledgeEditor').value);
       const response = await api('admin/knowledge', {
         method: 'PUT',
-        body: JSON.stringify({ entries: knowledge.entries })
+        body: JSON.stringify({ entries: knowledge.entries, brains: knowledge.brains, relations: knowledge.relations })
       });
       $('#knowledgeEditor').value = JSON.stringify(response.knowledge, null, 2);
       setMessage(message, 'บันทึกคลังความรู้แล้ว', 'success');

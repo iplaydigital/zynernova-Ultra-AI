@@ -239,92 +239,18 @@ function validateLead(input, attachments, existingLeads) {
   return { lead, linkedAttachments };
 }
 
-const THAI_WORD_SEGMENTER = typeof Intl.Segmenter === 'function'
-  ? new Intl.Segmenter('th', { granularity: 'word' })
-  : null;
-const KNOWLEDGE_STOP_WORDS = new Set([
-  'ที่', 'ของ', 'มี', 'เป็น', 'และ', 'หรือ', 'แต่', 'ให้', 'ได้', 'ไหม', 'ครับ', 'ค่ะ', 'คะ', 'ผม', 'ฉัน', 'เรา',
-  'อยาก', 'ช่วย', 'หน่อย', 'ขอ', 'ใน', 'กับ', 'คือ', 'ไม่', 'ว่า', 'ยัง', 'แล้ว', 'อะไร', 'การ', 'จาก', 'ต้อง',
-  'the', 'and', 'for', 'with', 'what', 'how', 'can', 'does', 'this', 'that'
-]);
-
-function normalizeKnowledgeText(value) {
-  return String(value ?? '').normalize('NFKC').toLocaleLowerCase('th-TH').replace(/[\u200b\ufeff]/g, '').trim();
-}
-
-function compactKnowledgePhrase(value) {
-  return normalizeKnowledgeText(value).replace(/[^\p{L}\p{N}]/gu, '');
-}
-
-function tokens(value) {
-  const normalized = normalizeKnowledgeText(value);
-  const found = normalized.match(/[\p{L}\p{N}]{2,}/gu) || [];
-  if (THAI_WORD_SEGMENTER) {
-    for (const part of THAI_WORD_SEGMENTER.segment(normalized)) {
-      if (part.isWordLike) found.push(...(part.segment.match(/[\p{L}\p{N}]{2,}/gu) || []));
-    }
-  }
-  return [...new Set(found)];
-}
-
-function rankKnowledge(entries, query, limit = 4) {
-  if (!Array.isArray(entries) || !Number.isFinite(Number(limit)) || Number(limit) <= 0) return [];
-  const queryText = normalizeKnowledgeText(query);
-  const queryPhrase = compactKnowledgePhrase(queryText);
-  const queryTokens = [...new Set(tokens(queryText))].filter((token) =>
-    !KNOWLEDGE_STOP_WORDS.has(token) && [...token].length >= 2
-  );
-  if (!queryPhrase) return [];
-
-  const ranked = entries.filter((entry) => entry && typeof entry === 'object').map((entry, index) => {
-    const title = String(entry.title || '');
-    const summary = String(entry.summary || '');
-    const content = String(entry.content || '');
-    const tags = Array.isArray(entry.tags) ? entry.tags.filter((item) => typeof item === 'string') : [];
-    const keywords = Array.isArray(entry.keywords) ? entry.keywords.filter((item) => typeof item === 'string') : [];
-    const titleTokens = new Set(tokens(title));
-    const summaryTokens = new Set(tokens(summary));
-    const contentTokens = new Set(tokens(content));
-    const tagTokens = new Set(tokens(tags.join(' ')));
-    const keywordTokens = new Set(tokens(keywords.join(' ')));
-    let score = 0;
-    let phraseMatches = 0;
-
-    for (const tag of tags) {
-      const phrase = compactKnowledgePhrase(tag);
-      if (phrase.length >= 2 && queryPhrase.includes(phrase)) {
-        score += 9;
-        phraseMatches += 1;
-      }
-    }
-    for (const keyword of keywords) {
-      const phrase = compactKnowledgePhrase(keyword);
-      if (phrase.length >= 2 && queryPhrase.includes(phrase)) {
-        score += 7;
-        phraseMatches += 1;
-      }
-    }
-    const titlePhrase = compactKnowledgePhrase(title);
-    if (titlePhrase.length >= 4 && queryPhrase.includes(titlePhrase)) {
-      score += 6;
-      phraseMatches += 1;
-    }
-
-    for (const token of queryTokens) {
-      if (titleTokens.has(token)) score += 5;
-      if (tagTokens.has(token)) score += 4;
-      if (keywordTokens.has(token)) score += 5;
-      if (summaryTokens.has(token)) score += 2;
-      if (contentTokens.has(token)) score += 1;
-    }
-    return { entry, score, phraseMatches, index };
-  });
-
-  return ranked.filter((item) => item.score > 0)
-    .sort((a, b) => b.score - a.score || b.phraseMatches - a.phraseMatches || a.index - b.index)
-    .slice(0, Math.floor(Number(limit)))
-    .map((item) => item.entry);
-}
+const {
+  DEFAULT_BRAINS,
+  DEFAULT_RELATIONS,
+  buildBrainGraph,
+  connectorCatalog,
+  getBrainStats,
+  listBrains,
+  rankKnowledge,
+  searchConnectedKnowledge,
+  traverseKnowledge,
+  visibleEntries
+} = require('./brain-core');
 
 function createApplication(options = {}) {
   const nodeEnv = options.nodeEnv ?? process.env.NODE_ENV ?? 'development';
@@ -340,13 +266,17 @@ function createApplication(options = {}) {
     appSecret: String(options.appSecret ?? process.env.APP_SECRET ?? ''),
     envApiKey: String(options.aiApiKey ?? process.env.AI_API_KEY ?? ''),
     envBaseUrl: String(options.aiBaseUrl ?? process.env.AI_BASE_URL ?? ''),
-    envModel: String(options.aiModel ?? process.env.AI_MODEL ?? '')
+    envModel: String(options.aiModel ?? process.env.AI_MODEL ?? ''),
+    brainMcpApiKey: String(options.brainMcpApiKey ?? process.env.BRAIN_MCP_API_KEY ?? '')
   };
 
   const fetchApi = options.fetch ?? globalThis.fetch;
 
   if (config.adminPassword && (config.adminPassword.length < 16 || /replace-with|change-me/i.test(config.adminPassword))) {
     throw new Error('ADMIN_PASSWORD must be a unique value of at least 16 characters.');
+  }
+  if (config.brainMcpApiKey && (config.brainMcpApiKey.length < 32 || /replace-with|change-me/i.test(config.brainMcpApiKey))) {
+    throw new Error('BRAIN_MCP_API_KEY must be a unique value of at least 32 characters.');
   }
   if (nodeEnv === 'production') {
     if (!config.adminPassword) throw new Error('ADMIN_PASSWORD is required in Production.');
@@ -367,6 +297,7 @@ function createApplication(options = {}) {
   const sessions = new Map();
   const loginAttempts = new Map();
   const publicLimits = new Map();
+  const brainEventClients = new Set();
   let leads = [];
   let attachments = [];
   let settings = {};
@@ -682,9 +613,20 @@ function createApplication(options = {}) {
   }
 
   async function loadKnowledge() {
+    const source = await readJson(knowledgeSourcePath, { version: 3, entries: [], brains: DEFAULT_BRAINS, relations: DEFAULT_RELATIONS });
     const override = await readJson(knowledgeOverridePath, null);
-    if (override && Array.isArray(override.entries)) return override;
-    return readJson(knowledgeSourcePath, { version: 1, entries: [] });
+    if (override && Array.isArray(override.entries)) {
+      return {
+        ...source,
+        ...override,
+        version: Math.max(3, Number(override.version) || 1),
+        brains: Array.isArray(override.brains) ? override.brains : source.brains,
+        relations: override.relations && typeof override.relations === 'object' && !Array.isArray(override.relations)
+          ? override.relations
+          : source.relations
+      };
+    }
+    return source;
   }
 
   function formatKnowledge(entries) {
@@ -713,7 +655,7 @@ function createApplication(options = {}) {
 
   async function knowledgeFor(query) {
     const knowledge = await loadKnowledge();
-    const entries = rankKnowledge(knowledge.entries, query, 5);
+    const entries = rankKnowledge(visibleEntries(knowledge, false), query, 5);
     return formatKnowledge(entries);
   }
 
@@ -799,7 +741,7 @@ function createApplication(options = {}) {
     try { aiConfig = await getAIConfig(); } catch { return { ...base, status: 'error', summary: 'การตั้งค่า AI ยังไม่สมบูรณ์' }; }
     if (!aiConfig.apiKey) return base;
     const fileKnowledgeQuery = `${record.name} ${record.step} ${record.mimeType} อ่านบิลค่าไฟ หน่วยไฟ โซลาร์เซลล์`;
-    const relevant = rankKnowledge((await loadKnowledge()).entries, fileKnowledgeQuery, 4);
+    const relevant = rankKnowledge(visibleEntries(await loadKnowledge(), false), fileKnowledgeQuery, 4);
     const analysisSystem = buildSolarSystemPrompt(aiConfig, relevant);
 
     try {
@@ -934,7 +876,7 @@ function createApplication(options = {}) {
     const answer = cleanText(body.answer, 800);
     const context = sanitizeContext(body.context);
     const searchText = `${answer} ${JSON.stringify(context)}`;
-    const relevant = await rankKnowledge((await loadKnowledge()).entries, searchText, 5);
+    const relevant = await rankKnowledge(visibleEntries(await loadKnowledge(), false), searchText, 5);
     const prompt = [
       `ขั้นตอนที่เพิ่งตอบ: ${step || 'ไม่ระบุ'}`,
       `คำตอบของลูกค้า: ${answer}`,
@@ -958,7 +900,7 @@ function createApplication(options = {}) {
     if (!message) throw new HttpError(400, 'message_required', 'กรุณาพิมพ์คำถาม');
     const context = sanitizeContext(body.context);
     const conversation = safeConversation(body.conversation).slice(-10);
-    const relevant = await rankKnowledge((await loadKnowledge()).entries, `${message} ${JSON.stringify(context)}`, 5);
+    const relevant = await rankKnowledge(visibleEntries(await loadKnowledge(), false), `${message} ${JSON.stringify(context)}`, 5);
     const system = buildSolarSystemPrompt(aiConfig, relevant);
     const messages = [
       { role: 'system', content: system },
@@ -970,12 +912,271 @@ function createApplication(options = {}) {
     return { configured: true, reply };
   }
 
+  function brainAccess(req) {
+    const authorization = String(req.headers.authorization || '');
+    const match = authorization.match(/^Bearer\s+(.+)$/i);
+    const provided = match?.[1] || '';
+    let tokenValid = false;
+    if (config.brainMcpApiKey && provided && provided.length <= 1024) {
+      const expectedDigest = crypto.createHash('sha256').update(config.brainMcpApiKey).digest();
+      const providedDigest = crypto.createHash('sha256').update(provided).digest();
+      tokenValid = crypto.timingSafeEqual(expectedDigest, providedDigest);
+    }
+    if (provided && config.brainMcpApiKey && !tokenValid) throw new HttpError(401, 'invalid_brain_token', 'Brain API token ไม่ถูกต้อง');
+    const admin = isAdmin(req);
+    return { includeInternal: admin || tokenValid, authenticated: admin || tokenValid };
+  }
+
+  function brainEntryPayload(entry, knowledge, includeInternal = false) {
+    const availableIds = new Set(visibleEntries(knowledge, includeInternal).map((item) => item.id));
+    const connections = (Array.isArray(entry.connections) ? entry.connections : [])
+      .filter((connection) => connection && availableIds.has(connection.target))
+      .map((connection) => ({
+        target: connection.target,
+        relation: DEFAULT_RELATIONS[connection.relation] ? connection.relation : 'relates_to',
+        label: cleanText(knowledge.relations?.[connection.relation] || DEFAULT_RELATIONS[connection.relation] || DEFAULT_RELATIONS.relates_to, 80)
+      }));
+    return {
+      id: entry.id,
+      title: cleanText(entry.title, 180),
+      brainId: entry.brainId || 'ultra-core',
+      category: cleanText(entry.category, 80),
+      summary: cleanText(entry.summary, 600),
+      content: cleanText(entry.content || entry.summary, 3000),
+      aliases: Array.isArray(entry.aliases) ? entry.aliases.slice(0, 20).map((alias) => cleanText(alias, 120)).filter(Boolean) : [],
+      tags: Array.isArray(entry.tags) ? entry.tags.slice(0, 30).map((tag) => cleanText(tag, 80)).filter(Boolean) : [],
+      keywords: Array.isArray(entry.keywords) ? entry.keywords.slice(0, 50).map((keyword) => cleanText(keyword, 100)).filter(Boolean) : [],
+      source: cleanText(entry.source, 180),
+      reviewStatus: ['approved', 'needs-review', 'draft'].includes(entry.reviewStatus) ? entry.reviewStatus : 'needs-review',
+      visibility: entry.visibility === 'public' ? 'public' : 'internal',
+      connections
+    };
+  }
+
+  function brainResultsPayload(results, knowledge, includeInternal) {
+    const brainById = new Map(listBrains(knowledge, { includeInternal }).map((brain) => [brain.id, brain.name]));
+    return results.map((result) => ({
+      ...brainEntryPayload(result.entry, knowledge, includeInternal),
+      brainName: brainById.get(result.entry.brainId || 'ultra-core') || 'น้อง Ultra',
+      score: Number(result.score.toFixed(4)),
+      match: result.match,
+      via: result.via
+    }));
+  }
+
+  function brainMcpTools() {
+    return [
+      { name: 'list_brains', description: 'รายชื่อสมองเฉพาะทางและการเชื่อมต่อของแต่ละสมอง', inputSchema: { type: 'object', properties: {} } },
+      { name: 'search_brain', description: 'ค้นหาความรู้ภาษาไทย/อังกฤษและขยายไปยังหัวข้อที่เชื่อมกัน พร้อมแหล่งอ้างอิง', inputSchema: { type: 'object', properties: { query: { type: 'string' }, brainId: { type: 'string' }, limit: { type: 'integer', minimum: 1, maximum: 20 } }, required: ['query'] } },
+      { name: 'read_brain_note', description: 'อ่านความรู้ฉบับเต็มจาก node id พร้อมรายการความสัมพันธ์', inputSchema: { type: 'object', properties: { id: { type: 'string' } }, required: ['id'] } },
+      { name: 'traverse_brain', description: 'เดินตามเส้นเชื่อมของกราฟความรู้ได้สูงสุด 4 ชั้น', inputSchema: { type: 'object', properties: { id: { type: 'string' }, depth: { type: 'integer', minimum: 1, maximum: 4 }, limit: { type: 'integer', minimum: 1, maximum: 100 } }, required: ['id'] } },
+      { name: 'get_brain_graph', description: 'ดึง nodes และ typed relation edges สำหรับเชื่อมต่อ knowledge graph ภายนอก', inputSchema: { type: 'object', properties: { brainId: { type: 'string' }, limit: { type: 'integer', minimum: 1, maximum: 500 } } } },
+      { name: 'brain_stats', description: 'จำนวนสมอง โน้ต จุดเชื่อมต่อ และโน้ตที่ยังไม่มีเส้นเชื่อม', inputSchema: { type: 'object', properties: {} } },
+      { name: 'list_connectors', description: 'REST, MCP, SSE และ Chat endpoints ที่เชื่อมต่อกับ Ultra Brain ได้', inputSchema: { type: 'object', properties: {} } }
+    ];
+  }
+
+  function mcpTextResult(value, isError = false) {
+    return { content: [{ type: 'text', text: JSON.stringify(value, null, 2) }], ...(isError ? { isError: true } : {}) };
+  }
+
+  async function callBrainMcpTool(name, args, req) {
+    const knowledge = await loadKnowledge();
+    const access = brainAccess(req);
+    switch (name) {
+      case 'list_brains':
+        return mcpTextResult({ brains: listBrains(knowledge, access) });
+      case 'search_brain': {
+        const query = cleanText(args.query, 1000);
+        if (!query) return mcpTextResult({ error: 'query_required' }, true);
+        const results = searchConnectedKnowledge(knowledge, query, {
+          includeInternal: access.includeInternal,
+          brainId: cleanText(args.brainId, 64),
+          limit: args.limit
+        });
+        return mcpTextResult({ query, results: brainResultsPayload(results, knowledge, access.includeInternal) });
+      }
+      case 'read_brain_note': {
+        const id = cleanText(args.id, 80);
+        const entry = visibleEntries(knowledge, access.includeInternal).find((item) => item.id === id);
+        return entry ? mcpTextResult(brainEntryPayload(entry, knowledge, access.includeInternal)) : mcpTextResult({ error: 'note_not_found', id }, true);
+      }
+      case 'traverse_brain':
+        return mcpTextResult(traverseKnowledge(knowledge, cleanText(args.id, 80), {
+          includeInternal: access.includeInternal,
+          depth: args.depth,
+          limit: args.limit
+        }));
+      case 'get_brain_graph':
+        return mcpTextResult(buildBrainGraph(knowledge, {
+          includeInternal: access.includeInternal,
+          brainId: cleanText(args.brainId, 64),
+          limit: args.limit
+        }));
+      case 'brain_stats':
+        return mcpTextResult(getBrainStats(knowledge, access));
+      case 'list_connectors':
+        return mcpTextResult({ connectors: connectorCatalog(config.basePath), tokenConfigured: Boolean(config.brainMcpApiKey) });
+      default:
+        return mcpTextResult({ error: 'tool_not_found', name }, true);
+    }
+  }
+
+  async function handleMcp(req, res) {
+    if (req.method !== 'POST') throw new HttpError(405, 'method_not_allowed', 'MCP รองรับเฉพาะ POST');
+    if (!withinRateLimit(publicLimits, `brain-mcp:${requestIp(req)}`, 120, 60 * 1000)) {
+      throw new HttpError(429, 'brain_mcp_rate_limited', 'เรียก MCP บ่อยเกินไป กรุณาลองใหม่ภายหลัง');
+    }
+    const body = await readJsonBody(req, 128 * 1024);
+    if (body.method === 'notifications/initialized' && body.id === undefined) {
+      res.writeHead(202, { 'Cache-Control': 'no-store' });
+      return res.end();
+    }
+    if (body.jsonrpc !== '2.0' || typeof body.method !== 'string') {
+      return sendJson(res, 200, { jsonrpc: '2.0', id: body.id ?? null, error: { code: -32600, message: 'Invalid JSON-RPC request' } });
+    }
+    const id = body.id ?? null;
+    const response = (result) => sendJson(res, 200, { jsonrpc: '2.0', id, result });
+    const error = (code, message) => sendJson(res, 200, { jsonrpc: '2.0', id, error: { code, message } });
+    if (body.method === 'initialize') {
+      return response({
+        protocolVersion: '2025-03-26',
+        capabilities: { tools: { listChanged: false }, resources: { subscribe: false, listChanged: false } },
+        serverInfo: { name: 'zynernova-ultra-brain', version: '1.0.0' },
+        instructions: 'ใช้ tools เพื่อค้นหาและอ่านความรู้ที่เชื่อมโยงกัน ตรวจ reviewStatus/source ก่อนตอบ และอย่าใช้ความรู้ needs-review เป็นข้อกำหนดปัจจุบัน'
+      });
+    }
+    if (body.method === 'ping') return response({});
+    if (body.method === 'tools/list') return response({ tools: brainMcpTools() });
+    if (body.method === 'tools/call') {
+      const name = cleanText(body.params?.name, 80);
+      const args = body.params?.arguments && typeof body.params.arguments === 'object' && !Array.isArray(body.params.arguments)
+        ? body.params.arguments
+        : {};
+      try { return response(await callBrainMcpTool(name, args, req)); }
+      catch (errorValue) {
+        if (errorValue instanceof HttpError) throw errorValue;
+        return response(mcpTextResult({ error: 'tool_failed' }, true));
+      }
+    }
+    if (body.method === 'resources/list') {
+      const prefix = `${config.basePath}/api/brain`.replace(/\/+/, '/');
+      return response({ resources: [
+        { uri: `${prefix}/brains`, name: 'Ultra brain registry', mimeType: 'application/json' },
+        { uri: `${prefix}/stats`, name: 'Ultra brain graph stats', mimeType: 'application/json' },
+        { uri: `${prefix}/connectors`, name: 'Ultra integration catalog', mimeType: 'application/json' }
+      ] });
+    }
+    if (body.method === 'resources/read') {
+      const uri = String(body.params?.uri || '');
+      const prefix = `${config.basePath}/api/brain`.replace(/\/+/, '/');
+      const knowledge = await loadKnowledge();
+      const access = brainAccess(req);
+      let value;
+      if (uri === `${prefix}/brains`) value = { brains: listBrains(knowledge, access) };
+      else if (uri === `${prefix}/stats`) value = getBrainStats(knowledge, access);
+      else if (uri === `${prefix}/connectors`) value = { connectors: connectorCatalog(config.basePath) };
+      else return error(-32602, 'Unknown resource URI');
+      return response({ contents: [{ uri, mimeType: 'application/json', text: JSON.stringify(value, null, 2) }] });
+    }
+    return error(-32601, 'Method not found');
+  }
+
+  function publishBrainUpdate(knowledge) {
+    const payload = JSON.stringify({
+      version: knowledge.updatedAt || new Date().toISOString(),
+      ...getBrainStats(knowledge, { includeInternal: false })
+    });
+    for (const client of brainEventClients) {
+      if (client.destroyed || client.writableEnded) {
+        brainEventClients.delete(client);
+        continue;
+      }
+      try { client.write(`event: brain.updated\ndata: ${payload}\n\n`); } catch { brainEventClients.delete(client); }
+    }
+  }
+
+  async function handleBrainEvents(req, res) {
+    if (req.method !== 'GET') throw new HttpError(405, 'method_not_allowed', 'Brain events รองรับเฉพาะ GET');
+    if (!withinRateLimit(publicLimits, `brain-events:${requestIp(req)}`, 20, 10 * 60 * 1000)) {
+      throw new HttpError(429, 'brain_events_rate_limited', 'เปิดสตรีมบ่อยเกินไป กรุณาลองใหม่ภายหลัง');
+    }
+    const knowledge = await loadKnowledge();
+    res.writeHead(200, {
+      'Content-Type': 'text/event-stream; charset=utf-8',
+      'Cache-Control': 'no-cache, no-transform',
+      'Connection': 'keep-alive',
+      'X-Accel-Buffering': 'no',
+      'X-Content-Type-Options': 'nosniff'
+    });
+    res.write(`event: brain.ready\ndata: ${JSON.stringify({ version: knowledge.updatedAt || '', ...getBrainStats(knowledge, { includeInternal: false }) })}\n\n`);
+    brainEventClients.add(res);
+    const heartbeat = setInterval(() => {
+      if (res.destroyed || res.writableEnded) return;
+      try { res.write(': heartbeat\n\n'); } catch { cleanup(); }
+    }, 25000);
+    heartbeat.unref?.();
+    const cleanup = () => {
+      clearInterval(heartbeat);
+      brainEventClients.delete(res);
+    };
+    req.on('aborted', cleanup);
+    res.on('close', cleanup);
+  }
+
   async function handleApi(req, res, pathname, url) {
     const route = pathname.slice(config.basePath.length) || '/';
     if (route === '/api/health' && req.method === 'GET') {
       let aiConfigured = Boolean(config.envApiKey || settings.encryptedApiKey);
       try { aiConfigured = Boolean((await getAIConfig()).apiKey); } catch { aiConfigured = false; }
       return sendJson(res, 200, { ok: true, basePath: config.basePath || '/', aiConfigured, adminConfigured: Boolean(adminPasswordHash) });
+    }
+
+    if (route === '/api/brain/events') return handleBrainEvents(req, res);
+    if (route.startsWith('/api/brain/')) {
+      if (req.method !== 'GET') throw new HttpError(405, 'method_not_allowed', 'Brain API รองรับเฉพาะ GET');
+      if (!withinRateLimit(publicLimits, `brain-rest:${requestIp(req)}`, 180, 60 * 1000)) {
+        throw new HttpError(429, 'brain_api_rate_limited', 'เรียก Brain API บ่อยเกินไป กรุณาลองใหม่ภายหลัง');
+      }
+      const access = brainAccess(req);
+      const knowledge = await loadKnowledge();
+      if (route === '/api/brain/brains') {
+        return sendJson(res, 200, { brains: listBrains(knowledge, access), relations: knowledge.relations || DEFAULT_RELATIONS });
+      }
+      if (route === '/api/brain/connectors') {
+        return sendJson(res, 200, { connectors: connectorCatalog(config.basePath), tokenConfigured: Boolean(config.brainMcpApiKey) });
+      }
+      if (route === '/api/brain/stats') {
+        return sendJson(res, 200, getBrainStats(knowledge, access));
+      }
+      if (route === '/api/brain/graph') {
+        return sendJson(res, 200, buildBrainGraph(knowledge, {
+          includeInternal: access.includeInternal,
+          brainId: cleanText(url.searchParams.get('brainId'), 64),
+          limit: url.searchParams.get('limit')
+        }));
+      }
+      if (route === '/api/brain/search') {
+        const query = cleanText(url.searchParams.get('q'), 1000);
+        if (!query) throw new HttpError(400, 'query_required', 'ระบุคำค้นในพารามิเตอร์ q');
+        const results = searchConnectedKnowledge(knowledge, query, {
+          includeInternal: access.includeInternal,
+          brainId: cleanText(url.searchParams.get('brainId'), 64),
+          limit: url.searchParams.get('limit')
+        });
+        return sendJson(res, 200, { query, results: brainResultsPayload(results, knowledge, access.includeInternal) });
+      }
+      if (route === '/api/brain/traverse') {
+        const id = cleanText(url.searchParams.get('id'), 80);
+        if (!id) throw new HttpError(400, 'node_id_required', 'ระบุ node id ในพารามิเตอร์ id');
+        return sendJson(res, 200, traverseKnowledge(knowledge, id, {
+          includeInternal: access.includeInternal,
+          brainId: cleanText(url.searchParams.get('brainId'), 64),
+          depth: url.searchParams.get('depth'),
+          limit: url.searchParams.get('limit')
+        }));
+      }
+      throw new HttpError(404, 'not_found', 'ไม่พบ Brain endpoint');
     }
 
     if (route === '/api/admin/session' && req.method === 'GET') {
@@ -1132,34 +1333,79 @@ function createApplication(options = {}) {
       return sendJson(res, 200, { knowledge: await loadKnowledge() });
     }
     if (route === '/api/admin/knowledge' && req.method === 'PUT') {
-      const body = await readJsonBody(req, 256 * 1024);
+      const body = await readJsonBody(req, 512 * 1024);
+      const currentKnowledge = await loadKnowledge();
       const entries = body.entries;
       if (!Array.isArray(entries) || entries.length > 500) throw new HttpError(400, 'invalid_knowledge', 'Knowledge Base ต้องเป็นรายการไม่เกิน 500 รายการ');
+      const brainInput = Array.isArray(body.brains) ? body.brains : currentKnowledge.brains;
+      if (!Array.isArray(brainInput) || brainInput.length > 30) throw new HttpError(400, 'invalid_brains', 'Brain Registry ต้องมีไม่เกิน 30 รายการ');
+      const brainIds = new Set();
+      const brains = brainInput.map((brain) => {
+        const id = cleanText(brain?.id, 64);
+        const name = cleanText(brain?.name, 120);
+        if (!/^[a-z0-9_-]{2,64}$/.test(id) || brainIds.has(id) || !name) {
+          throw new HttpError(400, 'invalid_brain', 'แต่ละ Brain ต้องมี id ไม่ซ้ำตามรูปแบบและ name');
+        }
+        brainIds.add(id);
+        return {
+          id,
+          name,
+          role: cleanText(brain.role || 'specialist', 40),
+          lobe: cleanText(brain.lobe || 'general', 80),
+          description: cleanText(brain.description, 600),
+          visibility: brain.visibility === 'internal' ? 'internal' : 'public'
+        };
+      });
+      if (!brainIds.has('ultra-core')) throw new HttpError(400, 'core_brain_required', 'ต้องมี Brain หลัก id=ultra-core');
+      const relationInput = body.relations && typeof body.relations === 'object' && !Array.isArray(body.relations)
+        ? body.relations
+        : currentKnowledge.relations;
+      const relations = Object.fromEntries(Object.keys(DEFAULT_RELATIONS).map((id) => [
+        id,
+        cleanText(relationInput?.[id] || DEFAULT_RELATIONS[id], 80) || DEFAULT_RELATIONS[id]
+      ]));
       const seenIds = new Set();
       const cleanEntries = entries.map((entry) => {
         const id = cleanText(entry?.id, 80);
         const title = cleanText(entry?.title, 180);
         const content = cleanText(entry?.content, 10000);
-        if (!/^[A-Za-z0-9_-]{2,80}$/.test(id) || seenIds.has(id) || !title || !content) {
-          throw new HttpError(400, 'invalid_knowledge_entry', 'แต่ละรายการต้องมี id ไม่ซ้ำ, title และ content');
+        const brainId = cleanText(entry?.brainId || 'ultra-core', 64);
+        if (!/^[A-Za-z0-9_-]{2,80}$/.test(id) || seenIds.has(id) || !title || !content || !brainIds.has(brainId)) {
+          throw new HttpError(400, 'invalid_knowledge_entry', 'แต่ละรายการต้องมี id ไม่ซ้ำ, title, content และ brainId ที่มีอยู่');
         }
         seenIds.add(id);
         const tags = Array.isArray(entry.tags) ? entry.tags.slice(0, 30).map((tag) => cleanText(tag, 80)).filter(Boolean) : [];
         const keywords = Array.isArray(entry.keywords) ? entry.keywords.slice(0, 50).map((keyword) => cleanText(keyword, 100)).filter(Boolean) : [];
+        const aliases = Array.isArray(entry.aliases) ? entry.aliases.slice(0, 30).map((alias) => cleanText(alias, 120)).filter(Boolean) : [];
+        const connections = Array.isArray(entry.connections) ? entry.connections.slice(0, 40).map((connection) => ({
+          target: cleanText(connection?.target, 80),
+          relation: cleanText(connection?.relation || 'relates_to', 40)
+        })) : [];
+        if (connections.some((connection) => !/^[A-Za-z0-9_-]{2,80}$/.test(connection.target) || !Object.hasOwn(DEFAULT_RELATIONS, connection.relation))) {
+          throw new HttpError(400, 'invalid_knowledge_connection', 'จุดเชื่อมต่อต้องระบุ target ที่ถูกต้องและ relation ที่รองรับ');
+        }
         return {
           id,
+          brainId,
           title,
           category: cleanText(entry.category, 80),
           summary: cleanText(entry.summary, 500),
           content,
           tags,
           keywords,
+          aliases,
+          connections,
           source: cleanText(entry.source, 160),
+          visibility: entry.visibility === 'public' ? 'public' : 'internal',
           reviewStatus: ['approved', 'needs-review', 'draft'].includes(entry.reviewStatus) ? entry.reviewStatus : 'needs-review'
         };
       });
-      const knowledge = { version: 2, updatedAt: new Date().toISOString(), entries: cleanEntries };
+      if (cleanEntries.some((entry) => entry.connections.some((connection) => !seenIds.has(connection.target)))) {
+        throw new HttpError(400, 'dangling_knowledge_connection', 'จุดเชื่อมต่อต้องชี้ไปยัง node id ที่มีอยู่ใน Knowledge Base');
+      }
+      const knowledge = { version: 3, updatedAt: new Date().toISOString(), brains, relations, entries: cleanEntries };
       await queueJsonWrite(knowledgeOverridePath, knowledge);
+      publishBrainUpdate(knowledge);
       return sendJson(res, 200, { saved: true, knowledge });
     }
 
@@ -1289,7 +1535,9 @@ function createApplication(options = {}) {
       if (config.basePath && !(pathname === config.basePath || pathname.startsWith(`${config.basePath}/`))) {
         throw new HttpError(404, 'not_found', 'ไม่พบหน้าเว็บ');
       }
-      if (pathname.slice(config.basePath.length).startsWith('/api/')) {
+      const relativePath = pathname.slice(config.basePath.length) || '/';
+      if (relativePath === '/mcp' || relativePath === '/api/mcp') return await handleMcp(req, res);
+      if (relativePath.startsWith('/api/')) {
         return await handleApi(req, res, pathname, url);
       }
       return await serveStatic(req, res, pathname);
