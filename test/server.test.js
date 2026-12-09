@@ -91,13 +91,29 @@ test('API key encryption authenticates ciphertext and rejects wrong secrets', ()
   assert.throws(() => decryptSecret(ciphertext, 'a-different-secret-that-is-long-enough'));
 });
 
-test('keyword retrieval returns matching knowledge entries in rank order', () => {
+test('Thai-aware retrieval ranks matching knowledge entries and the built-in solar brain covers customer and installer needs', async () => {
   const entries = [
     { id: 'tax', title: 'ภาษีและสิทธิ', content: 'ตรวจสอบเงื่อนไขภาษีก่อนยืนยัน', tags: ['ภาษี'] },
-    { id: 'solar', title: 'โซลาร์', content: 'ประเมินการใช้ไฟและแผงโซลาร์', tags: ['โซลาร์'] }
+    { id: 'solar', title: 'โซลาร์เซลล์', content: 'ประเมินการใช้ไฟและแผงโซลาร์', tags: ['โซลาร์เซลล์', 'โซล่าเซลล์'] }
   ];
-  assert.equal(rankKnowledge(entries, 'ภาษี ภาษี', 2)[0].id, 'tax');
+  assert.equal(rankKnowledge(entries, 'ช่วยดูภาษี ภาษีให้หน่อย', 2)[0].id, 'tax');
+  assert.equal(rankKnowledge(entries, 'อยากติดตั้งโซลาร์เซลล์', 2)[0].id, 'solar');
   assert.deepEqual(rankKnowledge(entries, 'คำที่ไม่มีในคลัง', 2), []);
+
+  const brain = JSON.parse(await fs.readFile(path.join(__dirname, '..', 'knowledge', 'knowledge-base.json'), 'utf8'));
+  assert.equal(brain.version, 2);
+  assert.ok(brain.entries.length >= 15);
+  const ids = new Set(brain.entries.map((entry) => entry.id));
+  for (const id of [
+    'consultative-solar-discovery', 'solar-system-types-and-outages', 'preliminary-pv-sizing-and-yield',
+    'battery-backup-load-sizing', 'roof-shading-site-survey', 'pv-equipment-and-protection',
+    'solar-installation-project-workflow', 'solar-electrical-roof-safety', 'solar-commissioning-handover',
+    'solar-first-line-troubleshooting', 'thailand-utility-and-permit-verification'
+  ]) assert.ok(ids.has(id), `missing brain topic: ${id}`);
+
+  assert.equal(rankKnowledge(brain.entries, 'อยากรู้ว่าไฟดับแล้วยังมีไฟสำรองจากแบตเตอรี่ไหม', 5)[0].id, 'battery-backup-load-sizing');
+  assert.equal(rankKnowledge(brain.entries, 'หลังคารั่ว มีเงาต้นไม้ จะติดตั้งได้ไหม', 5)[0].id, 'roof-shading-site-survey');
+  assert.equal(rankKnowledge(brain.entries, 'inverter offline alarm', 5)[0].id, 'solar-first-line-troubleshooting');
 });
 
 test('static site and subpath routes are served without exposing private files', async (t) => {
@@ -257,12 +273,16 @@ test('admin Knowledge Base validation rejects duplicate or malformed entries', a
     method: 'PUT',
     headers: { 'Content-Type': 'application/json', Cookie: cookie },
     body: JSON.stringify({ entries: [
-      { id: 'policy', title: 'นโยบาย', content: 'ตรวจสอบก่อนยืนยัน', tags: ['ภาษี'], reviewStatus: 'needs-review' }
+      { id: 'policy', title: 'นโยบาย', category: 'compliance', content: 'ตรวจสอบก่อนยืนยัน', tags: ['ภาษี'], keywords: ['สิทธิประโยชน์', 'อัตรารับซื้อไฟ'], reviewStatus: 'needs-review' }
     ] })
   });
   assert.equal(response.status, 200);
   const saved = await response.json();
+  assert.equal(saved.knowledge.version, 2);
   assert.equal(saved.knowledge.entries[0].reviewStatus, 'needs-review');
+  assert.equal(saved.knowledge.entries[0].category, 'compliance');
+  assert.deepEqual(saved.knowledge.entries[0].keywords, ['สิทธิประโยชน์', 'อัตรารับซื้อไฟ']);
+  assert.equal(rankKnowledge(saved.knowledge.entries, 'ต้องตรวจอัตรารับซื้อไฟ', 1)[0].id, 'policy');
 
   const duplicate = await fetch(`${baseUrl}/ai/api/admin/knowledge`, {
     method: 'PUT', headers: { 'Content-Type': 'application/json', Cookie: cookie },
@@ -348,6 +368,9 @@ test('admin can manage encrypted Providers, activate and test one, and apply ena
   assert.equal((await chat.json()).reply, 'OK');
   const chatRequest = requests[1];
   assert.match(chatRequest.body.messages[0].content, /Always explain that estimates are preliminary/);
+  assert.match(chatRequest.body.messages[0].content, /สมองความรู้โซลาร์/);
+  assert.match(chatRequest.body.messages[0].content, /anti-islanding/);
+  assert.match(chatRequest.body.messages[0].content, /kWh/);
   assert.equal(chatRequest.body.model, 'solar-model-v1');
 
   const pngBase64 = 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+/mioAAAAASUVORK5CYII=';
@@ -358,6 +381,8 @@ test('admin can manage encrypted Providers, activate and test one, and apply ena
   assert.equal(upload.status, 201);
   assert.equal((await upload.json()).analysis.status, 'analyzed');
   assert.match(requests[2].body.messages[0].content, /Always explain that estimates are preliminary/);
+  assert.match(requests[2].body.messages[0].content, /สมองความรู้โซลาร์/);
+  assert.match(requests[2].body.messages[0].content, /หน่วยไฟ/);
 
   const duplicateSkill = await fetch(`${baseUrl}/ai/api/admin/skills`, {
     method: 'PUT', headers,
