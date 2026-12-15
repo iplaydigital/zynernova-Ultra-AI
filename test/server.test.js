@@ -2,6 +2,7 @@
 
 const test = require('node:test');
 const assert = require('node:assert/strict');
+const fsSync = require('node:fs');
 const fs = require('node:fs/promises');
 const os = require('node:os');
 const path = require('node:path');
@@ -15,6 +16,8 @@ const {
   makeLeadId,
   isValidLeadId
 } = require('../server');
+const { loadEnvFile, parseEnv } = require('../env-file');
+const { setupPleskApp } = require('../scripts/plesk-setup');
 
 const ADMIN_PASSWORD = 'test-admin-password-long-enough';
 const APP_SECRET = 'unit-test-secret-at-least-24-characters';
@@ -83,6 +86,121 @@ test('base path, API base URL, and lead IDs are normalized/validated', () => {
     appSecret: 'a-production-app-secret-with-more-than-32-characters',
     frameAncestors: '*'
   }), /FRAME_ANCESTORS/);
+});
+
+test('environment file parsing supports quotes while preserving Plesk-provided variables', async (t) => {
+  const dataDir = await fs.mkdtemp(path.join(os.tmpdir(), 'zynernova-env-file-'));
+  const envPath = path.join(dataDir, '.env');
+  await fs.writeFile(envPath, [
+    '# comment',
+    'export NORMAL=value',
+    'QUOTED="value with spaces # kept"',
+    "SINGLE='literal # text'",
+    'INLINE=value # ignored comment',
+    'BASE_PATH=/ai'
+  ].join('\n'));
+  const env = { NORMAL: 'from-plesk', BASE_PATH: '' };
+  const parsed = loadEnvFile(envPath, env);
+  assert.equal(parsed.NORMAL, 'value');
+  assert.equal(env.NORMAL, 'from-plesk');
+  assert.equal(env.QUOTED, 'value with spaces # kept');
+  assert.equal(env.SINGLE, 'literal # text');
+  assert.equal(env.INLINE, 'value');
+  assert.equal(env.BASE_PATH, '');
+  assert.deepEqual(parseEnv('KEY="line\\nnext"'), { KEY: 'line\nnext' });
+  t.after(() => fs.rm(dataDir, { recursive: true, force: true }));
+});
+
+test('Plesk one-click bootstrap creates private production config and is safe to rerun', async (t) => {
+  const tempRoot = await fs.mkdtemp(path.join(os.tmpdir(), 'zynernova-plesk-app-'));
+  const homeDirectory = path.join(tempRoot, 'subscription-home');
+  const appRoot = path.join(homeDirectory, 'httpdocs');
+  await fs.mkdir(appRoot, { recursive: true });
+  await fs.writeFile(path.join(appRoot, 'package.json'), JSON.stringify({ name: 'test-plesk-app' }));
+  await fs.writeFile(path.join(appRoot, 'server.js'), '// test startup');
+  await fs.writeFile(path.join(appRoot, '.env'), [
+    'NODE_ENV=development',
+    'DATA_DIR=./data',
+    'ADMIN_PASSWORD=replace-with-a-long-placeholder',
+    'APP_SECRET=replace-with-a-long-placeholder'
+  ].join('\n'));
+  t.after(() => fs.rm(tempRoot, { recursive: true, force: true }));
+
+  const first = setupPleskApp({ appRoot, homeDirectory, env: {}, nodeVersion: '22.22.3', installDependencies: false });
+  assert.equal(first.applicationRoot, 'httpdocs');
+  assert.equal(first.startupFile, 'server.js');
+  assert.equal(first.documentRoot, path.join('httpdocs', 'public'));
+  assert.equal(first.basePath, '/ai');
+  assert.equal(first.generatedAdminPassword, true);
+  assert.equal(first.generatedAppSecret, true);
+  assert.equal(first.dataDirectory, path.join(homeDirectory, 'private', 'zynernova-ultra-ai'));
+  assert.equal(fsSync.existsSync(path.join(first.dataDirectory, 'uploads')), true);
+  assert.equal(fsSync.existsSync(path.join(appRoot, 'public')), true);
+  assert.equal(fsSync.existsSync(path.join(appRoot, 'tmp', 'restart.txt')), true);
+  assert.equal(isValidLeadId(makeLeadId()), true);
+
+  const envPath = path.join(appRoot, '.env');
+  const writtenEnv = parseEnv(await fs.readFile(envPath, 'utf8'));
+  assert.equal(writtenEnv.NODE_ENV, 'production');
+  assert.equal(writtenEnv.HOST, '0.0.0.0');
+  assert.equal(writtenEnv.DATA_DIR, first.dataDirectory);
+  assert.equal(writtenEnv.ADMIN_PASSWORD.length >= 16, true);
+  assert.equal(writtenEnv.APP_SECRET.length >= 32, true);
+  const credential = await fs.readFile(first.credentialsPath, 'utf8');
+  assert.match(credential, new RegExp(`ADMIN_PASSWORD=${writtenEnv.ADMIN_PASSWORD}`));
+  if (process.platform !== 'win32') {
+    assert.equal((await fs.stat(envPath)).mode & 0o777, 0o600);
+    assert.equal((await fs.stat(first.dataDirectory)).mode & 0o777, 0o700);
+  }
+
+  const second = setupPleskApp({ appRoot, homeDirectory, env: {}, nodeVersion: '22.22.3', installDependencies: false });
+  assert.equal(second.generatedAdminPassword, false);
+  assert.equal(second.generatedAppSecret, false);
+  assert.equal(second.credentialsPath, first.credentialsPath);
+  assert.equal(parseEnv(await fs.readFile(envPath, 'utf8')).ADMIN_PASSWORD, writtenEnv.ADMIN_PASSWORD);
+  await fs.unlink(first.credentialsPath);
+  const afterCredentialRemoval = setupPleskApp({ appRoot, homeDirectory, env: {}, nodeVersion: '22.22.3', installDependencies: false });
+  assert.equal(afterCredentialRemoval.credentialsPath, '');
+});
+
+test('Plesk bootstrap preserves non-empty existing DATA_DIR content', async (t) => {
+  const tempRoot = await fs.mkdtemp(path.join(os.tmpdir(), 'zynernova-plesk-data-'));
+  const homeDirectory = path.join(tempRoot, 'subscription-home');
+  const appRoot = path.join(homeDirectory, 'httpdocs');
+  const localData = path.join(appRoot, 'data');
+  await fs.mkdir(appRoot, { recursive: true });
+  await fs.mkdir(localData);
+  await fs.writeFile(path.join(appRoot, 'package.json'), '{}');
+  await fs.writeFile(path.join(appRoot, 'server.js'), '// test startup');
+  await fs.writeFile(path.join(localData, 'leads.json'), '[{"id":"keep-me"}]');
+  await fs.writeFile(path.join(appRoot, '.env'), [
+    'NODE_ENV=production', 'BASE_PATH=/ai', 'DATA_DIR=./data',
+    'ADMIN_PASSWORD=existing-admin-password-long', 'APP_SECRET=existing-app-secret-long-enough-for-32'
+  ].join('\n'));
+  t.after(() => fs.rm(tempRoot, { recursive: true, force: true }));
+
+  const result = setupPleskApp({ appRoot, homeDirectory, env: {}, nodeVersion: '22.22.3', installDependencies: false });
+  assert.equal(result.dataDirectory, localData);
+  assert.equal(await fs.readFile(path.join(localData, 'leads.json'), 'utf8'), '[{"id":"keep-me"}]');
+});
+
+test('Plesk bootstrap rejects private data paths inside the document root and unsupported Node versions', async (t) => {
+  const appRoot = await fs.mkdtemp(path.join(os.tmpdir(), 'zynernova-plesk-invalid-'));
+  await fs.writeFile(path.join(appRoot, 'package.json'), '{}');
+  await fs.writeFile(path.join(appRoot, 'server.js'), '// test startup');
+  t.after(() => fs.rm(appRoot, { recursive: true, force: true }));
+
+  assert.throws(() => setupPleskApp({
+    appRoot,
+    homeDirectory: appRoot,
+    env: {
+      NODE_ENV: 'production', HOST: '0.0.0.0', BASE_PATH: '/ai',
+      ADMIN_PASSWORD: 'valid-admin-password-long', APP_SECRET: 'valid-app-secret-that-is-at-least-32-chars',
+      DATA_DIR: path.join(appRoot, 'public', 'uploads')
+    },
+    nodeVersion: '22.22.3', installDependencies: false
+  }), /outside the Plesk Document Root/);
+  assert.throws(() => setupPleskApp({ appRoot, env: {}, nodeVersion: '20.5.0', installDependencies: false }), /20.6 or newer/);
 });
 
 test('API key encryption authenticates ciphertext and rejects wrong secrets', () => {

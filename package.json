@@ -5,8 +5,9 @@
   "description": "ZynerNova Ultra AI solar assessment, lead capture, and admin tools",
   "type": "commonjs",
   "scripts": {
-    "start": "node --env-file-if-exists=.env server.js",
-    "dev": "node --env-file-if-exists=.env --watch server.js",
+    "start": "node server.js",
+    "dev": "node --watch server.js",
+    "plesk:setup": "node scripts/plesk-setup.js",
     "test": "node --test"
   },
   "engines": {

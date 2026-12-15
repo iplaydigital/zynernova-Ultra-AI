@@ -85,6 +85,10 @@ APP_SECRET=<random-secret-at-least-32-characters>
 
 ใน Production ต้องใช้ HTTPS ทั้งเว็บไซต์และ AI Base URL, จำกัดผู้เข้าถึงหลังบ้านที่ proxy/firewall เพิ่มเติมเมื่อทำได้, เก็บ `DATA_DIR` ใน persistent private volume, ตั้ง backup/retention, และไม่เปิด static hosting อย่างเดียว เพราะ GitHub Pages ไม่สามารถรัน API หรือเก็บ Lead ให้ได้
 
+### Plesk: ตั้งค่าและ Deploy อัตโนมัติ
+
+มี bootstrap สำหรับ Plesk ที่สั่งได้จาก **Node.js → Run Script → `plesk:setup`** เพื่อเตรียม `.env`, สร้าง secret ครั้งแรก, ตั้ง private `DATA_DIR`, ติดตั้ง dependency จาก lockfile และสั่ง restart Passenger; หลังตั้ง Git post-deploy hook ตามคู่มือแล้ว การ Deploy รอบถัดไปทำได้ด้วยปุ่มเดียว ดูขั้นตอนและค่าของ Application Root/Document Root ที่ [PLESK-SETUP.md](PLESK-SETUP.md). การติดตั้ง Node.js/Passenger extension และออก TLS certificate เป็นสิทธิ์ระดับ Plesk administrator จึงต้องเปิดใช้งานครั้งแรกบน host ก่อน
+
 ## Data, privacy และความถูกต้องของตัวเลข
 
 - ไฟล์ใน `data/` มีข้อมูลส่วนบุคคลและ API key ที่เข้ารหัส: อย่า commit, แชร์ หรือเก็บไว้ใน public web root; มี `.gitignore` ป้องกันไว้
@@ -99,6 +103,9 @@ npm test
 node --check server.js
 node --check app.js
 node --check admin.js
+node --check env-file.js
+node --check scripts/plesk-setup.js
+bash -n scripts/plesk-deploy.sh
 ```
 
 อ่านคู่มือเพิ่มที่ [README-INTEGRATION.md](README-INTEGRATION.md) และบริบท/roadmap ที่ [PROJECT-HANDOFF-PROMPT.md](PROJECT-HANDOFF-PROMPT.md).

@@ -1,0 +1,1 @@
+Plesk Node.js Document Root. Keep this directory empty: the Node application serves all routes, while private runtime files remain outside the web root.

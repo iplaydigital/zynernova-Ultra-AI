@@ -16,4 +16,5 @@ jobs:
         with:
           node-version: 22
       - run: npm test
-      - run: node --check server.js && node --check app.js && node --check admin.js
+      - run: node --check server.js && node --check app.js && node --check admin.js && node --check env-file.js && node --check scripts/plesk-setup.js
+      - run: bash -n scripts/plesk-deploy.sh
