@@ -15,6 +15,8 @@ DATA_DIR/                          JSON และไฟล์แนบ private (
 
 ## การตั้งค่า/เริ่มระบบ
 
+สำหรับ Plesk มี bootstrap แบบกด Run Script ครั้งเดียวและ Git post-deploy hook ใน [PLESK-SETUP.md](PLESK-SETUP.md)
+
 1. คัดลอก `.env.example` เป็น `.env`
 2. ตั้ง `ADMIN_PASSWORD` ให้แข็งแรงและสร้าง `APP_SECRET` ใหม่อย่างน้อย 32 bytes ด้วย `node -e "console.log(require('node:crypto').randomBytes(32).toString('base64url'))"`
 3. ตั้งค่า `BASE_PATH=/ai`, `DATA_DIR` เป็นพื้นที่ persistent/private และ `NODE_ENV=production` เมื่อนำขึ้นจริง

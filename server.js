@@ -4,6 +4,7 @@ const http = require('node:http');
 const fs = require('node:fs/promises');
 const path = require('node:path');
 const crypto = require('node:crypto');
+const { loadEnvFile } = require('./env-file');
 
 const ROOT = __dirname;
 const DEFAULT_SYSTEM_PROMPT = [
@@ -1582,6 +1583,7 @@ async function start(options = {}) {
 }
 
 if (require.main === module) {
+  loadEnvFile(path.join(ROOT, '.env'));
   start().catch((error) => {
     console.error(`Startup failed: ${error.message}`);
     process.exitCode = 1;
